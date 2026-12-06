@@ -7,7 +7,7 @@ let ledger = Tillmatch.readLedger(demoLedger);
 let credits = Tillmatch.readCredits(demoCredits);
 let decisions = new Map();
 let filter = 'open';
-let selected = null;
+let selected = 'O-304';
 let source = 'Sample shift';
 let result;
 function part(tag, text, cls) {
@@ -32,10 +32,13 @@ function details(row) {
   }
   const related = row.receipt ? [row.receipt] : (row.candidates ?? []);
   if (related.length) {
-    panel.append(part('h3', related.length === 1 ? 'Bank receipt' : 'Bank receipts'));
+    panel.append(part('h3', 'Compare bank evidence'));
     for (const id of related) {
       const credit = creditMap.get(id);
-      panel.append(part('p',id + ' · ' + money(credit.amount) + ' · ' + credit.date));
+      const card = part('div',undefined,'receipt');
+      card.append(part('small',id),part('strong',money(credit.amount)),part('small',credit.date));
+      if (credit.amount !== row.amount) card.append(part('b',money(Math.abs(credit.amount-row.amount)) + (credit.amount < row.amount ? ' below ledger' : ' above ledger'),'variance'));
+      panel.append(card);
     }
   }
   if (row.status === 'suggested' || row.status === 'ambiguous') {
@@ -67,7 +70,16 @@ function render() {
   creditMap = new Map(credits.map(row => [row.id,row]));
   const paired = result.rows.filter(r => r.receipt !== null);
   const open = result.rows.filter(r => r.receipt === null);
-  const visible = filter === 'open' ? open : filter === 'paired' ? paired : result.unpaired;
+  const queue = filter === 'open' ? open : filter === 'paired' ? paired : result.unpaired;
+  const term = el('query').value.trim().toLowerCase();
+  const visible = queue.filter(row => [row.id,row.ref,row.receipt,row.type,labels[row.status],money(row.amount),String(row.amount/100),...(row.candidates ?? [])].some(value => String(value ?? '').toLowerCase().includes(term)));
+  const ready = ledger.length > 0 && !open.length && !result.unpaired.length;
+  el('shiftTitle').textContent = ready ? 'Shift reconciled' : ledger.length || credits.length ? 'Shift in review' : 'Empty shift';
+  el('shiftNote').textContent = ready ? 'All receipts are accounted for. Export your close report.' : open.length + ' open ledger entries · ' + result.unpaired.length + ' unpaired bank credits';
+  el('shiftBar').max = ledger.length || 1;
+  el('shiftBar').value = paired.length;
+  el('shiftRatio').textContent = paired.length + ' of ' + ledger.length + ' entries paired';
+  el('reviewNext').hidden = !open.some(row => row.status === 'suggested');
   el('source').textContent = source;
   for (const key of ['expected','received','matched']) el(key).textContent = money(result[key]);
   el('gap').textContent = money(result.received - result.expected);
@@ -85,7 +97,7 @@ function render() {
     const name = part('td');
     const button = part('button',row.id,'record');
     button.setAttribute('aria-pressed',String(row.id === selected));
-    button.onclick = () => { selected = row.id; render(); document.getElementById('detail').scrollIntoView({block:'nearest'}); };
+    button.onclick = () => { selected = row.id; render(); el('detail').focus({preventScroll:true}); el('detail').scrollIntoView({block:'nearest'}); };
     name.append(button,part('small',row.type ?? 'Bank credit'));
     const state = row.status ?? 'bank';
     const badge = part('td');
@@ -94,10 +106,18 @@ function render() {
     body.append(tr);
   }
   el('empty').hidden = visible.length > 0;
-  el('empty').textContent = {open:'Every eligible ledger entry has a pair.',paired:'No verified pairs yet.',bank:'Every bank credit has a pair.'}[filter];
+  el('empty').textContent = term ? 'No matching records in this view. Try another search.' : {open:'Every eligible ledger entry has a pair.',paired:'No verified pairs yet.',bank:'Every bank credit has a pair.'}[filter];
   details(visible.find(row => row.id === selected));
 }
-for (const button of document.querySelectorAll('[data-filter]')) button.onclick = () => { filter = button.dataset.filter; selected = null; render(); };
+for (const button of document.querySelectorAll('[data-filter]')) button.onclick = () => { filter = button.dataset.filter; el('query').value = ''; selected = null; render(); };
+el('query').oninput = render;
+el('reviewNext').onclick = () => {
+  selected = result.rows.find(row => row.status === 'suggested')?.id;
+  filter = 'open';
+  el('query').value = '';
+  render();
+  el('choice')?.focus();
+};
 el('import').onclick = () => { el('error').textContent = ''; el('files').showModal(); };
 el('dismiss').onclick = () => el('files').close();
 el('importForm').onsubmit = async event => {
@@ -112,7 +132,7 @@ el('importForm').onsubmit = async event => {
     const nextCredits = Tillmatch.readCredits(csv);
     Tillmatch.reconcile(nextLedger, nextCredits);
     ledger = nextLedger; credits = nextCredits; decisions = new Map();
-    source = 'Imported batch'; filter = 'open'; selected = null;
+    el('query').value = ''; source = 'Imported batch'; filter = 'open'; selected = null;
     el('notice').textContent = 'Loaded ' + files[0].name + ' and ' + files[1].name + '.';
     render(); el('files').close(); el('importForm').reset();
   } catch (error) { el('error').textContent = error.message; }

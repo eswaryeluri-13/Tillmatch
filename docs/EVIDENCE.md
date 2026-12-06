@@ -41,3 +41,6 @@ Codex read both workshop decks, inspected files, used shell commands to test hyp
 | Problem worth solving and originality | 10 | Reconciles both sales and repayments against external bank credits. This is a new companion to the workshop POS. |
 
 The supplied challenge screenshots specify a solo entry and a one-month window from workshop attendance. The participant supplies attendance and account information in the form. The shop workflow is a problem hypothesis supported by the starter schema. Production adoption and time savings have yet to be measured. The [workshop ticket](workshop/README.md) is an additional exercise with a separate result.
+
+## Usability pass in v1.1
+A first-time reviewer previously had to subtract the displayed amounts to find the ₹1 discrepancy and know an order ID to locate an easy confirmation. The demo now opens that discrepancy, labels its direction, and offers a shortcut to the next suggested pair. The shift summary shows both unresolved populations and a progress meter. The queue can be searched by receipt, ledger ID or amount. An offline Chrome check verifies the ₹1 difference, two candidates for UPI-8102, empty search feedback, keyboard focus on the receipt selector, and the change from three to four paired entries. These are regression checks with synthetic data. A field usability study remains open.

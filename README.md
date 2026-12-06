@@ -9,7 +9,7 @@ Reconcile a kirana shop's UPI receipts, including payments against old khata bal
 1. Download **Tillmatch.html** from the release assets and open it in a current Chrome or Edge browser. A synthetic shift loads immediately and works offline.
 2. Open **O-302**. Two ₹245 sales compete for one receipt. Both remain open until someone identifies the right sale.
 3. Open **O-304**. Its reference points to a ₹179 credit for a ₹180 sale. The detail shows both figures.
-4. Open **O-305**, select **UPI-8105** and confirm. The reconciled amount rises from ₹2,890 to ₹3,210. Under **Reconciled**, open the same entry to undo.
+4. Choose **Review a suggested match** to open **O-305**, select **UPI-8105** and confirm. The reconciled amount rises from ₹2,890 to ₹3,210. Under **Reconciled**, open the same entry to undo.
 5. Export the close report. The JSON records each pair, unresolved entry, bank credit, and reason. The shift stays incomplete while either side has unresolved items.
 
 ## Import files

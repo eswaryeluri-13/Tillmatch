@@ -1,12 +1,19 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>Tillmatch · Receipt reconciliation</title><style>*{box-sizing:border-box} :root{--ink:#142e2b;--teal:#075348;--muted:#586963;--line:#d4dcd3;--paper:#f6f6ef;--white:#fffef9;color:var(--ink);font:16px "Inter","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}body{margin:0;background:var(--paper)}header{border-bottom:1px solid var(--line);background:var(--white)}.mast,main{max-width:1250px;margin:auto;padding:0 clamp(18px,4vw,60px)}.mast{height:70px;display:flex;align-items:center;justify-content:space-between}.brand{font-family:Georgia,serif;font-size:29px;font-weight:700;color:var(--ink);text-decoration:none;letter-spacing:-1.5px;display:flex;align-items:center;gap:10px}.mark{border-radius:6px;background:var(--teal);color:white;font:700 31px/35px Georgia;text-align:center;width:35px}.offline,.sectionHead span,small,footer{font-size:.83rem;color:var(--muted)}.offline{display:flex;align-items:center;gap:8px}.offline i{background:#36815e;border-radius:50%;width:8px;height:8px}.intro{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:46px 0 25px}p{line-height:1.5;color:var(--muted)}.eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--teal);margin:0 0 10px}h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.045em}h1{font-size:clamp(2.3rem,4vw,4rem);line-height:1;margin:0}h2{font-size:1.85rem;margin:0}.intro p:last-child{margin:.7rem 0 0}.actions{display:flex;flex-wrap:wrap;gap:8px}button,select,input{font:inherit}button,select{min-height:38px;border-radius:6px;border:1px solid #adbab0;background:var(--white);color:var(--ink);padding:8px 12px;font-size:.87rem;font-weight:600;cursor:pointer}button:hover{background:#e5ebe1}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #c2671c;outline-offset:2px}.primary{color:white;background:var(--teal);border-color:var(--teal)}.primary:hover{background:#103e36}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0 30px}.metrics article,.book,aside,dialog{border:1px solid var(--line);border-radius:10px;background:var(--white)}.metrics article{padding:20px;display:grid;gap:9px}.metrics span{font-weight:600;font-size:.85rem}.metrics strong{font:500 clamp(1.45rem,2.25vw,2.5rem) Georgia,serif;letter-spacing:-.045em}.metrics .balanced{background:var(--teal);color:#fff}.balanced small{color:#d5ebe1}.desk{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(250px,1fr);gap:16px;align-items:start}.sectionHead{display:flex;justify-content:space-between;align-items:center;padding:20px}.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:0 16px 15px}.tabs button{border:0;background:transparent;color:var(--muted)}.tabs button[aria-pressed=true]{background:#dbeade;color:var(--teal)}table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{text-align:left;padding:13px 18px;border-top:1px solid var(--line)}th{background:#f0f2e9;font-size:.72rem;letter-spacing:.055em;text-transform:uppercase;color:var(--muted)}td small{display:block;margin-top:2px}.num{text-align:right;white-space:nowrap}.scroll{overflow:auto}.record{padding:0;min-height:30px;border:0;background:transparent;color:var(--teal);text-decoration:underline;text-underline-offset:3px}.selected{background:#edf3eb}.pill{background:#f7e6cd;color:#794916;border-radius:12px;padding:3px 8px;font-size:.76rem;font-weight:650;white-space:nowrap}.conflict,.missing{background:#f9ded1;color:#7d3219}.matched,.confirmed{background:#d6eadc;color:#18513c}aside{border-top:4px solid var(--teal);padding:24px;overflow-wrap:anywhere}aside p{font-size:.92rem}dl{display:grid;grid-template-columns:1fr auto;gap:12px;margin:20px 0;padding:15px 0;border-block:1px solid var(--line);font-size:.87rem}dt{color:var(--muted)}dd{margin:0;text-align:right}label,summary{font-weight:600;font-size:.9rem}aside select,dialog input{display:block;width:100%;margin:8px 0 13px}#empty{padding:0 20px 12px}footer{margin:25px 0;padding:14px 0;border-top:1px solid var(--line)}footer span{padding:0 6px}dialog{max-width:min(480px,94vw);color:var(--ink);padding:26px}dialog::backdrop{background:#142e2b70}dialog input{border:1px dashed #849489;padding:10px;border-radius:4px}dialog code{font-size:.78rem}summary{cursor:pointer}#error{color:#922e16}#notice:not(:empty){background:#e0eddd;padding:10px;border-radius:5px}button:disabled{opacity:.55;cursor:wait}#detail button{margin-top:6px}
 @media(max-width:850px){.intro{align-items:start;flex-direction:column;margin-top:30px}.metrics article{padding:14px}.desk{grid-template-columns:minmax(0,1.5fr) minmax(210px,1fr)}th,td{padding:10px}.sectionHead{padding:15px}}@media(max-width:650px){.desk{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr;margin-bottom:16px}.intro{margin-bottom:14px}.mast{height:54px}.sectionHead{align-items:baseline}.metrics strong{font-size:1.7rem}aside{padding:18px}.tabs{padding-inline:7px}th,td{padding:10px 8px}.book{min-width:0}}
+
+.shift{display:flex;gap:24px;align-items:center;padding:20px 24px;margin:-10px 0 22px;border:1px solid #b6cbb9;border-radius:10px;background:linear-gradient(105deg,#e3efe1,#f4f6e9)}
+.shift strong{font:600 1.3rem Georgia,serif}.shift p{margin:5px 0 0;font-size:.88rem}.shiftMeter{min-width:145px;margin-left:auto;display:grid;gap:6px;font-size:.78rem;color:#34574c}.shift progress{width:100%;height:8px;accent-color:var(--teal)}.shift button{color:var(--teal)}
+.searchLine{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding:12px 18px;background:#fafbf5}.searchLine label{white-space:nowrap;color:var(--muted);font-size:.82rem}.searchLine input{width:100%;min-width:0;border:1px solid #a8b8aa;border-radius:6px;padding:8px 10px;background:white;color:var(--ink)}
+.receipt{display:grid;gap:5px;border:1px dashed #b3c5b7;border-radius:7px;padding:14px 16px;margin:8px 0 14px;background:#f0f5ed}.receipt strong{font:600 1.5rem Georgia,serif}.variance{color:#813419;font-size:.83rem}.selected td:first-child{box-shadow:inset 3px 0 var(--teal)}aside:focus-visible{outline:2px solid var(--teal)}
+@media(max-width:750px){.shift{flex-wrap:wrap;gap:12px;padding:15px}.shiftMeter{min-width:100px}.shift button{width:100%}.searchLine{padding:10px}.desk{align-items:start}}
 </style></head>
 <body><header><div class="mast"><a class="brand" href="#main"><span class="mark" aria-hidden="true">≋</span>Tillmatch</a><span class="offline"><i></i> Offline workspace</span></div></header>
 <main id="main"><section class="intro"><div><p class="eyebrow" id="source">Sample shift</p><h1>Receipt reconciliation</h1><p>Trace each UPI credit back to a sale or a khata repayment.</p></div><div class="actions"><button id="import">Import files</button><button id="export" class="primary">Export close report ↓</button></div></section>
-<div id="notice" role="status"></div><section class="metrics" aria-label="Batch totals"><article><span>Ledger expected</span><strong id="expected"></strong><small id="ledgerCount"></small></article><article><span>Bank received</span><strong id="received"></strong><small id="bankCount"></small></article><article class="balanced"><span>Reconciled</span><strong id="matched"></strong><small id="pairedCount"></small></article><article><span>Bank less ledger</span><strong id="gap"></strong><small>Net difference</small></article></section>
-<div class="desk"><section class="book"><div class="sectionHead"><h2>Match desk</h2><span id="progress"></span></div><div class="tabs" role="group" aria-label="Filter records"><button data-filter="open" aria-pressed="true">Needs review</button><button data-filter="paired" aria-pressed="false">Reconciled</button><button data-filter="bank" aria-pressed="false">Unpaired bank</button></div><div class="scroll"><table><thead><tr><th>Record</th><th>Match status</th><th class="num">Amount</th></tr></thead><tbody id="queue"></tbody></table></div><p id="empty" hidden></p></section>
-<aside id="detail" aria-label="Selected record"></aside></div>
+<div id="notice" role="status"></div><section class="metrics" aria-label="Batch totals"><article><span>Ledger expected</span><strong id="expected"></strong><small id="ledgerCount"></small></article><article><span>Bank received</span><strong id="received"></strong><small id="bankCount"></small></article><article class="balanced"><span>Reconciled</span><strong id="matched"></strong><small id="pairedCount"></small></article><article><span>Bank difference</span><strong id="gap"></strong><small>Received minus expected</small></article></section>
+<section class="shift" aria-label="Shift progress"><div><strong id="shiftTitle"></strong><p id="shiftNote"></p></div><div class="shiftMeter"><span id="shiftRatio"></span><progress id="shiftBar" aria-label="Ledger entries reconciled"></progress></div><button id="reviewNext">Review a suggested match →</button></section>
+<div class="desk"><section class="book"><div class="sectionHead"><h2>Match desk</h2><span id="progress"></span></div><div class="tabs" role="group" aria-label="Filter records"><button data-filter="open" aria-pressed="true">Needs review</button><button data-filter="paired" aria-pressed="false">Reconciled</button><button data-filter="bank" aria-pressed="false">Unpaired bank</button></div><div class="searchLine"><label for="query">Find a record</label><input type="search" id="query" placeholder="Search ID, receipt or amount"></div><div class="scroll"><table><thead><tr><th>Record</th><th>Match status</th><th class="num">Amount</th></tr></thead><tbody id="queue"></tbody></table></div><p id="empty" hidden></p></section>
+<aside id="detail" aria-label="Selected record" tabindex="-1"></aside></div>
 <footer>Amounts in INR <span>·</span> Files and review decisions stay in this tab. Export before closing.</footer></main>
 <dialog id="files"><form id="importForm"><h2>Import a shift</h2><p>Choose files covering the same dates. Importing replaces the current review.</p><label>ShopLedger export <input required id="ledgerFile" type="file" accept=".json,application/json"></label><label>Bank credits <input required id="bankFile" type="file" accept=".csv,text/csv"></label><details><summary>Credit CSV format</summary><p>Use one row per positive INR credit. Leave ledger_ref empty when unknown. O- identifies an order and S- a repayment.</p><code>date,amount,receipt,ledger_ref<br>2026-12-06,640,UPI-8101,O-301</code></details><p id="error" role="alert"></p><div class="actions"><button type="button" id="dismiss">Cancel</button><button class="primary">Load files</button></div></form></dialog>
 <script>'use strict';
@@ -172,7 +179,7 @@ let ledger = Tillmatch.readLedger(demoLedger);
 let credits = Tillmatch.readCredits(demoCredits);
 let decisions = new Map();
 let filter = 'open';
-let selected = null;
+let selected = 'O-304';
 let source = 'Sample shift';
 let result;
 function part(tag, text, cls) {
@@ -197,10 +204,13 @@ function details(row) {
   }
   const related = row.receipt ? [row.receipt] : (row.candidates ?? []);
   if (related.length) {
-    panel.append(part('h3', related.length === 1 ? 'Bank receipt' : 'Bank receipts'));
+    panel.append(part('h3', 'Compare bank evidence'));
     for (const id of related) {
       const credit = creditMap.get(id);
-      panel.append(part('p',id + ' · ' + money(credit.amount) + ' · ' + credit.date));
+      const card = part('div',undefined,'receipt');
+      card.append(part('small',id),part('strong',money(credit.amount)),part('small',credit.date));
+      if (credit.amount !== row.amount) card.append(part('b',money(Math.abs(credit.amount-row.amount)) + (credit.amount < row.amount ? ' below ledger' : ' above ledger'),'variance'));
+      panel.append(card);
     }
   }
   if (row.status === 'suggested' || row.status === 'ambiguous') {
@@ -232,7 +242,16 @@ function render() {
   creditMap = new Map(credits.map(row => [row.id,row]));
   const paired = result.rows.filter(r => r.receipt !== null);
   const open = result.rows.filter(r => r.receipt === null);
-  const visible = filter === 'open' ? open : filter === 'paired' ? paired : result.unpaired;
+  const queue = filter === 'open' ? open : filter === 'paired' ? paired : result.unpaired;
+  const term = el('query').value.trim().toLowerCase();
+  const visible = queue.filter(row => [row.id,row.ref,row.receipt,row.type,labels[row.status],money(row.amount),String(row.amount/100),...(row.candidates ?? [])].some(value => String(value ?? '').toLowerCase().includes(term)));
+  const ready = ledger.length > 0 && !open.length && !result.unpaired.length;
+  el('shiftTitle').textContent = ready ? 'Shift reconciled' : ledger.length || credits.length ? 'Shift in review' : 'Empty shift';
+  el('shiftNote').textContent = ready ? 'All receipts are accounted for. Export your close report.' : open.length + ' open ledger entries · ' + result.unpaired.length + ' unpaired bank credits';
+  el('shiftBar').max = ledger.length || 1;
+  el('shiftBar').value = paired.length;
+  el('shiftRatio').textContent = paired.length + ' of ' + ledger.length + ' entries paired';
+  el('reviewNext').hidden = !open.some(row => row.status === 'suggested');
   el('source').textContent = source;
   for (const key of ['expected','received','matched']) el(key).textContent = money(result[key]);
   el('gap').textContent = money(result.received - result.expected);
@@ -250,7 +269,7 @@ function render() {
     const name = part('td');
     const button = part('button',row.id,'record');
     button.setAttribute('aria-pressed',String(row.id === selected));
-    button.onclick = () => { selected = row.id; render(); document.getElementById('detail').scrollIntoView({block:'nearest'}); };
+    button.onclick = () => { selected = row.id; render(); el('detail').focus({preventScroll:true}); el('detail').scrollIntoView({block:'nearest'}); };
     name.append(button,part('small',row.type ?? 'Bank credit'));
     const state = row.status ?? 'bank';
     const badge = part('td');
@@ -259,10 +278,18 @@ function render() {
     body.append(tr);
   }
   el('empty').hidden = visible.length > 0;
-  el('empty').textContent = {open:'Every eligible ledger entry has a pair.',paired:'No verified pairs yet.',bank:'Every bank credit has a pair.'}[filter];
+  el('empty').textContent = term ? 'No matching records in this view. Try another search.' : {open:'Every eligible ledger entry has a pair.',paired:'No verified pairs yet.',bank:'Every bank credit has a pair.'}[filter];
   details(visible.find(row => row.id === selected));
 }
-for (const button of document.querySelectorAll('[data-filter]')) button.onclick = () => { filter = button.dataset.filter; selected = null; render(); };
+for (const button of document.querySelectorAll('[data-filter]')) button.onclick = () => { filter = button.dataset.filter; el('query').value = ''; selected = null; render(); };
+el('query').oninput = render;
+el('reviewNext').onclick = () => {
+  selected = result.rows.find(row => row.status === 'suggested')?.id;
+  filter = 'open';
+  el('query').value = '';
+  render();
+  el('choice')?.focus();
+};
 el('import').onclick = () => { el('error').textContent = ''; el('files').showModal(); };
 el('dismiss').onclick = () => el('files').close();
 el('importForm').onsubmit = async event => {
@@ -277,7 +304,7 @@ el('importForm').onsubmit = async event => {
     const nextCredits = Tillmatch.readCredits(csv);
     Tillmatch.reconcile(nextLedger, nextCredits);
     ledger = nextLedger; credits = nextCredits; decisions = new Map();
-    source = 'Imported batch'; filter = 'open'; selected = null;
+    el('query').value = ''; source = 'Imported batch'; filter = 'open'; selected = null;
     el('notice').textContent = 'Loaded ' + files[0].name + ' and ' + files[1].name + '.';
     render(); el('files').close(); el('importForm').reset();
   } catch (error) { el('error').textContent = error.message; }
