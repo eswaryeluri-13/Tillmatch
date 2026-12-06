@@ -10,6 +10,36 @@ Download the [combined patch for all three tickets](all-three-tickets.patch). Fr
 
 The five additional regression cases failed before the two remaining fixes. All nine passed after applying the combined patch to a freshly extracted workshop archive. A separate HTTP check on that disposable copy exercised January filtering, a string-valued settlement, checkout of the final ghee unit and cancellation. The public package excludes the starter database.
 
+## Verify all three tickets
+
+The same nine acceptance tests produced **one pass and eight failures** on the original ZIP and **nine passes** on the patched ZIP. The original passing case was the all-18% invoice without a coupon. The database checksum matched across the original ZIP, the patched starter and the participant's workspace. The starter contained no lockfile.
+
+For a second check, install the starter dependencies in the **patched extraction** with `npm install --no-package-lock`. Download [verify-routes.cjs](verify-routes.cjs) and run the following from any directory.
+
+```sh
+node /path/to/verify-routes.cjs /path/to/patched-shopledger
+```
+
+The verifier starts a loopback server with a temporary copy of the workshop records. It checks the printed invoice and GST report, filtered and default order history, payment rejection and persisted receipts, both final-unit products and the original pending order #1007. For that order it compares every product before and after cancellation. A second cancellation must leave all quantities unchanged.
+
+### Evidence from the browser
+
+With the January date range applied, the order register returned #1004, #1003 and #1002. In the khata screen, entering 500 against ₹1,232.01 displayed a new balance of ₹732.01.
+
+![January date filters and the three matching orders in descending order](january-orders.png)
+
+The chilli powder has four physical units, three reserved for wholesale. The browser let the cashier sell one. Cancellation restored that one unit and preserved the three-unit hold.
+
+| After selling the last available unit | After cancelling that sale |
+|---|---|
+| ![Three physical units, all three reserved, zero available](reserved-after-sale.png) | ![Four physical units, three reserved, one available](reserved-after-cancel.png) |
+
+### Code walkthrough
+
+The browser sends the cart to `routes/orders.js`. It resolves each product, checks the requested stock, validates the coupon and calls `lib/pricing.js`. Checkout then charges the customer ledger for a khata sale, deducts the physical stock, creates the order and writes the audit entry with the order. Printing loads that saved order and uses the same pricing calculation. A khata payment goes through `routes/customers.js` and updates the account and its receipt together.
+
+The code stores order dates as text, so the history view needs a chronological comparison key. Physical and reserved quantities describe different commitments. A cancellation reverses the physical deduction exactly once. The historical tax schedule is absent from the starter schema, so the audit deliberately preserves discrepancies if a configured rate changes later. The tests cover the supplied schedule and recorded workshop examples.
+
 ## Invoice and GST evidence
 The customer paid ₹963.90 for example order 1002, but its printable invoice requested ₹1,083.24. Checkout had charged ₹45.90 GST. The print path calculated ₹183.60 before applying its own discount. This ticket has a direct customer consequence, a worked example and an independent reconciliation screen.
 
@@ -29,7 +59,7 @@ node --test test/invoice.test.js
 
 The patch includes the fix, four in-memory cases, the ticket notes, AGENTS.md, and the architecture diagram. It was applied and tested on a fresh extraction of the participant ZIP. To see the integration, install the template dependencies with `npm install --no-package-lock`, use `npm start`, then open `/orders/1002/invoice` and the GST Audit tab.
 
-![ShopLedger checkout and invoice module map](architecture.svg)
+![ShopLedger checkout, router and storage map with all three ticket paths](architecture.svg)
 
 ## Observed checkpoints
 - Four characterization cases passed against the original behavior.

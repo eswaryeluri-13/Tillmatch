@@ -103,30 +103,118 @@
 +}
 --- /dev/null
 +++ b/AGENTS.md
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,40 @@
 +# ShopLedger workshop
-+Use Node 22+ and CommonJS. Start with npm start. Run node --test from this folder.
-+The browser calls Express routes. Checkout resolves items from the product catalog, prices them, checks inventory, records the order and writes through lib/store.js.
-+The invoice ticket changes lib/invoice.js and in-memory tests. Pricing, coupons and tax supply the checkout contract.
-+Keep stored data intact. Build order objects directly in tests. Preserve genuine discrepancies in historical records.
++
++## Stack and commands
++
++Node 22+, CommonJS, Express, browser JavaScript and a JSON file. Install the starter dependencies with `npm install --no-package-lock`. Run `node --test` for the regression suite. Run `npm start` in a disposable copy to exercise writes.
++
++## Module map
++
++- `server.js` — Serves the POS, mounts four routers, renders the printable invoice.
++- `config.js` — Shop settings, default tax rate, HSN slabs and coupon configuration.
++- `routes/orders.js` — Validates checkout, loads orders and handles cancellation.
++- `routes/customers.js` — Lists accounts and records payments.
++- `routes/products.js` — Lists products, sellable inventory and coupons.
++- `routes/reports.js` — Serves pricing previews, dashboard and GST reconciliation.
++- `lib/pricing.js` — Calculates gross, coupon, post-discount GST and billed total.
++- `lib/tax.js` — Resolves item tax rates and splits GST.
++- `lib/coupons.js` — Validates codes and applies discount caps.
++- `lib/invoice.js` — Builds invoice figures and printable HTML.
++- `lib/orders.js` — Creates, lists, finds and cancels orders.
++- `lib/dates.js` — Formats dates, builds chronological keys and calculates fiscal year.
++- `lib/ledger.js` — Updates khata debits, reversals, settlements and balances.
++- `lib/inventory.js` — Checks sellable units, deducts sales and restores cancellations.
++- `lib/reports.js` — Summarizes trading and compares invoice figures with stored orders.
++- `lib/store.js` — Reads and writes the JSON file and appends audit entries.
++- `public/` — Browser POS, order history, stock, khata and GST screens.
++- `data/db.json` — Workshop records and sequences. Use a temporary copy for manual transactions.
++
++## Ticket scope
++
++- Invoice and GST — `lib/invoice.js`. Use checkout's pricing breakdown and preserve the stored-order comparison.
++- Order history and khata — `lib/orders.js` listing, `lib/dates.js`, `lib/ledger.js` and, if needed, `routes/customers.js`.
++- Stock and cancellation — `lib/inventory.js` and the cancellation path in `lib/orders.js`. Wholesale holds survive both sale and cancellation.
++
++## Working rules
++
++1. Characterize the existing behavior, then reproduce a failing acceptance case before editing the implementation.
++2. Keep production edits inside the selected ticket's scope.
++3. Unit tests use in-memory fixtures. Exercise the server against a disposable copy and keep the participant database intact.
++4. Use the existing dependency set.
++5. Make the smallest change that satisfies the ticket and rerun all three suites.
 --- /dev/null
 +++ b/docs/architecture.svg
-@@ -0,0 +1,15 @@
-+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="445" viewBox="0 0 940 445" role="img" aria-labelledby="t d">
-+<title id="t">ShopLedger checkout and printable invoice</title><desc id="d">The browser submits an order to the orders route, which prices its items and saves through the store. The invoice view prices the saved items with the same module.</desc>
-+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#43645a"/></marker></defs>
-+<style>text{font:15px system-ui,sans-serif;fill:#173b33}.head{font-size:25px;font-weight:bold}.small{font-size:13px}rect{fill:#f2f6ef;stroke:#a8bbaf;rx:8}.ticket{fill:#d6efdc;stroke:#197255;stroke-width:2}path.w{fill:none;stroke:#43645a;stroke-width:2;marker-end:url(#arrow)}</style>
-+<rect width="940" height="445" style="fill:white"/><text class="head" x="26" y="38">ShopLedger · checkout and invoice</text>
-+<rect x="25" y="86" width="175" height="65"/><text x="38" y="115">1 · Browser POS</text><text class="small" x="38" y="136">public/js/app.js</text>
-+<rect x="257" y="86" width="192" height="65"/><text x="270" y="115">2 · Resolve order</text><text class="small" x="270" y="136">routes/orders.js</text>
-+<rect x="545" y="86" width="158" height="65"/><text x="557" y="115">3 · Price items</text><text class="small" x="557" y="136">lib/pricing.js</text>
-+<rect x="739" y="75" width="183" height="89"/><text x="749" y="104">Coupon and tax rules</text><text class="small" x="749" y="126">lib/coupons.js · lib/tax.js</text><text class="small" x="749" y="148">config.js</text>
-+<rect x="257" y="207" width="192" height="78"/><text x="270" y="234">4 · Record sale</text><text class="small" x="270" y="255">lib/orders.js · lib/inventory.js</text><text class="small" x="270" y="274">lib/ledger.js for khata</text>
-+<rect x="25" y="207" width="175" height="78"/><text x="38" y="236">5 · Persist</text><text class="small" x="38" y="259">lib/store.js → data/db.json</text>
-+<rect x="25" y="339" width="205" height="66"/><text x="38" y="366">6 · Load saved order</text><text class="small" x="38" y="389">server.js · /orders/:id/invoice</text>
-+<rect class="ticket" x="367" y="339" width="261" height="66"/><text x="382" y="366">7 · Format printable invoice</text><text class="small" x="382" y="389">lib/invoice.js · selected ticket</text>
-+<path class="w" d="M200 118H255"/><path class="w" d="M449 118H543"/><path class="w" d="M703 118H737"/><path class="w" d="M354 151V205"/><path class="w" d="M257 243H202"/><path class="w" d="M112 285V337"/><path class="w" d="M230 372H365"/><path class="w" d="M600 339V153"/>
-+<text class="small" x="612" y="240">Reuse checkout breakdown</text></svg>
+@@ -0,0 +1,68 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" role="img" aria-labelledby="title desc">
++<title id="title">ShopLedger checkout and three workshop tickets</title>
++<desc id="desc">The browser talks to Express routers. Checkout checks stock, prices the sale, updates the order and writes the database. The three colored cards map each ticket to its route and modules.</desc>
++<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#465967"/></marker></defs>
++<style>text{font-family:system-ui,sans-serif;fill:#152e3b}.title{font-size:32px;font-weight:700}.heading{font-size:21px;font-weight:700}.body{font-size:15px}.small{font-size:14px}.label{font-size:15px;font-weight:650}</style>
++<rect width="1200" height="790" fill="#f8faf9"/>
++<text x="32" y="49" class="title">ShopLedger · Checkout and ticket map</text>
++<text x="32" y="77" class="body">The application serves a browser POS, order history, customer credit, stock and a GST audit.</text>
++<rect x="32" y="110" width="332" height="108" rx="12" fill="#ffffff" stroke="#c7d3da"/>
++<text x="48" y="141" class="heading">Browser POS</text>
++<text x="48" y="170" class="label">public/index.html + public/js/app.js</text>
++<text x="48" y="194" class="small">Collects cart, filter and payment inputs.</text>
++<rect x="434" y="110" width="332" height="108" rx="12" fill="#ffffff" stroke="#c7d3da"/>
++<text x="450" y="141" class="heading">Express application</text>
++<text x="450" y="170" class="label">server.js mounts routes at /api</text>
++<text x="450" y="194" class="small">Printable invoices have a separate route.</text>
++<rect x="836" y="110" width="332" height="108" rx="12" fill="#ffffff" stroke="#c7d3da"/>
++<text x="852" y="141" class="heading">Data store</text>
++<text x="852" y="170" class="label">lib/store.js → data/db.json</text>
++<text x="852" y="194" class="small">Reads one database snapshot per request.</text>
++<path d="M364 163H429" fill="none" stroke="#465967" stroke-width="2" marker-end="url(#arrow)"/><path d="M766 163H831" fill="none" stroke="#465967" stroke-width="2" marker-end="url(#arrow)"/>
++<text x="32" y="269" class="heading">Checkout</text>
++<rect x="32" y="290" width="263" height="100" rx="12" fill="#edf2f4" stroke="#c7d3da"/>
++<text x="45" y="320" class="label">1   Resolve</text>
++<text x="45" y="349" class="small">routes/orders.js loads the cart</text>
++<text x="45" y="370" class="small">from the product catalogue.</text>
++<rect x="323" y="290" width="263" height="100" rx="12" fill="#edf2f4" stroke="#c7d3da"/>
++<text x="336" y="320" class="label">2   Validate</text>
++<text x="336" y="349" class="small">lib/inventory.js checks sellable</text>
++<text x="336" y="370" class="small">units. lib/coupons.js checks codes.</text>
++<rect x="614" y="290" width="263" height="100" rx="12" fill="#edf2f4" stroke="#c7d3da"/>
++<text x="627" y="320" class="label">3   Price</text>
++<text x="627" y="349" class="small">lib/pricing.js applies the coupon,</text>
++<text x="627" y="370" class="small">then lib/tax.js reads config.js.</text>
++<rect x="905" y="290" width="263" height="100" rx="12" fill="#edf2f4" stroke="#c7d3da"/>
++<text x="918" y="320" class="label">4   Commit</text>
++<text x="918" y="349" class="small">Charge khata if needed, deduct</text>
++<text x="918" y="370" class="small">stock, add order, audit and save.</text>
++<path d="M295 338h24" fill="none" stroke="#465967" stroke-width="2" marker-end="url(#arrow)"/><path d="M586 338h24" fill="none" stroke="#465967" stroke-width="2" marker-end="url(#arrow)"/><path d="M877 338h24" fill="none" stroke="#465967" stroke-width="2" marker-end="url(#arrow)"/>
++<text x="32" y="435" class="heading">Ticket paths</text>
++<rect x="32" y="453" width="358" height="214" rx="12" fill="#fae9ca" stroke="#c7d3da"/>
++<text x="46" y="491" class="heading">01   Invoice and GST</text>
++<text x="46" y="524" class="label">GET /orders/:id/invoice</text>
++<text x="46" y="555" class="small">server.js → lib/orders.js → lib/invoice.js</text>
++<text x="46" y="577" class="small">Reprice saved items with lib/pricing.js.</text>
++<text x="46" y="599" class="small">lib/coupons.js caps the discount. lib/tax.js</text>
++<text x="46" y="621" class="small">resolves HSN slabs and splits the GST.</text>
++<text x="46" y="643" class="small">Check via routes/reports.js → lib/reports.js.</text>
++<rect x="421" y="453" width="358" height="214" rx="12" fill="#dceefb" stroke="#c7d3da"/>
++<text x="435" y="491" class="heading">02   History and khata</text>
++<text x="435" y="524" class="label">GET /api/orders · POST …/settle</text>
++<text x="435" y="555" class="small">routes/orders.js → lib/orders.js</text>
++<text x="435" y="577" class="small">lib/dates.js normalizes stored dates and</text>
++<text x="435" y="599" class="small">date-picker bounds for filtering and sorting.</text>
++<text x="435" y="621" class="small">routes/customers.js → lib/ledger.js records</text>
++<text x="435" y="643" class="small">a numeric payment, then persists the receipt.</text>
++<rect x="810" y="453" width="358" height="214" rx="12" fill="#dcefe3" stroke="#c7d3da"/>
++<text x="824" y="491" class="heading">03   Stock and cancellation</text>
++<text x="824" y="524" class="label">POST /api/orders/:id/cancel</text>
++<text x="824" y="555" class="small">routes/orders.js → lib/orders.js</text>
++<text x="824" y="577" class="small">lib/inventory.js restores each sold unit.</text>
++<text x="824" y="599" class="small">Reserved stock stays on its wholesale hold.</text>
++<text x="824" y="621" class="small">lib/ledger.js reverses a khata debit when</text>
++<text x="824" y="643" class="small">the cancelled sale was billed on credit.</text>
++<text x="32" y="710" class="label">Other read paths</text>
++<text x="32" y="738" class="body">routes/products.js exposes catalogue, sellable stock and coupons. routes/reports.js exposes cart previews, dashboard and reconciliation.</text>
++<text x="32" y="765" class="small">lib/reports.js compares invoice tax and totals with stored amounts. The JSON database holds products, orders, customers, payments and audit entries.</text>
++</svg>
 --- /dev/null
 +++ b/docs/TICKET.md
 @@ -0,0 +1,16 @@
