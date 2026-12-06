@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Try the three ShopLedger workshop fixes with a private sample shift."><title>ShopLedger · Workshop desk</title>
+<style>:root{color-scheme:light;--ink:#182e29;--muted:#4f645c;--line:#d5dfd7;--accent:#176344;--wash:#eaf2e6;font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:#f5f6ef}
+*{box-sizing:border-box}body{margin:0}a{color:var(--accent)}button,input,select{font:inherit}button,a,input,select{touch-action:manipulation}:focus-visible{outline:3px solid #2f76a1;outline-offset:3px}
+header{background:#193d33;color:white}.bar,.wrap{width:min(1120px,100%);margin:auto;padding:0 clamp(16px,3vw,42px)}.bar{display:flex;align-items:center;justify-content:space-between;min-height:72px}.bar a{color:#e0edde;font-size:.9rem}.brand{display:flex;align-items:center;gap:12px;font-size:1.35rem;font-weight:700}.mark{display:grid;place-items:center;width:35px;height:35px;border:1px solid #a5c4a9;border-radius:8px;color:#d9f1cb;font:italic 25px Georgia,serif}
+nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-top:18px}nav a{text-decoration:none;color:var(--muted);font-weight:600;font-size:.92rem;padding:12px 14px;border-bottom:3px solid transparent}nav a[aria-current]{color:var(--accent);border-color:var(--accent)}nav a:hover{background:var(--wash)}
+main{margin:34px 0;min-height:53vh}h1,h2,caption{line-height:1.15}h1{font-family:Georgia,serif;font-size:clamp(2.15rem,5vw,3.45rem);letter-spacing:-.045em;margin:0;font-weight:500}h2,caption{font-size:1.15rem;margin:0 0 20px;text-align:left;font-weight:700}.intro,.hint,.note,footer{color:var(--muted)}.intro{margin:8px 0 28px}.hint{margin:0 0 18px}.surface{background:white;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,2.6vw,30px);min-width:0}.columns{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+.toolbar,.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.toolbar{justify-content:space-between}.controls label{flex:1;min-width:100px}label,.metrics span,.metric span{display:block;font-size:.85rem;color:var(--muted);font-weight:600}input,select{display:block;background:white;color:var(--ink);padding:8px 10px;border:1px solid #a6b6ac;border-radius:6px;max-width:100%;min-height:43px;margin-top:5px}input{width:100%}button{border:1px solid var(--accent);background:var(--accent);color:white;border-radius:6px;cursor:pointer;min-height:43px;padding:8px 14px;font-weight:600}button:hover{filter:brightness(.92)}button.quiet{background:white;color:var(--accent)}button:disabled{opacity:.48;cursor:default}#payment button,#cancel{margin-top:12px}
+.metrics{margin:23px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}.metrics>div,.metric{background:var(--wash);padding:14px}.metrics strong,.metric strong{display:block;font-size:clamp(1.15rem,2.5vw,1.85rem);line-height:1.45;font-variant-numeric:tabular-nums;letter-spacing:-.04em}.metric{border-radius:8px;margin-bottom:20px}.note{font-size:.91rem;margin:16px 0 0}.note:empty{margin:0}.note[data-error]{color:#9b3224}.scroll{overflow-x:auto;margin-top:15px}table{border-collapse:collapse;width:100%;font-size:.93rem;text-align:left;font-variant-numeric:tabular-nums}caption{margin-bottom:13px}th,td{padding:10px 6px;border-bottom:1px solid var(--line)}th{font-size:.82rem;color:var(--muted)}th:last-child,td:last-child{text-align:right}footer{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:18px 0 28px;font-size:.85rem}.skip{position:absolute;left:-100vw}.skip:focus{left:12px;top:8px;background:white;padding:10px}
+@media(max-width:760px){.columns{grid-template-columns:1fr}nav a{font-size:.82rem;padding:11px 6px}.bar{min-height:58px}main{margin-top:24px}.metrics>div{padding:10px 8px}.toolbar{align-items:start}#filter{gap:8px}}
+</style></head><body>
+<a class="skip" href="#desk">Skip to desk</a>
+<header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true">S</span>ShopLedger</div>
+<a href="https://github.com/eswaryeluri-13/Tillmatch/blob/main/docs/workshop/README.md">Ticket evidence ↗</a></div></header>
+<div class="wrap"><nav aria-label="Workshop tickets">
+<a href="#invoice" data-link="invoice">Invoice &amp; GST</a><a href="#khata" data-link="khata">History &amp; khata</a><a href="#stock" data-link="stock">Stock &amp; cancellation</a>
+</nav><main id="desk" tabindex="-1">
+<section id="invoice" aria-labelledby="invoice-title">
+<h1 id="invoice-title">Invoice &amp; GST</h1><p class="intro">Compare the printed invoice with the amount charged at checkout.</p>
+<div class="surface"><div class="toolbar"><div><label for="invoice-order">Sample invoice</label><select id="invoice-order"></select></div><button type="button" id="print">Open printable invoice ↗</button></div>
+<div class="metrics"><div><span>Checkout billed</span><strong id="billed"></strong></div><div><span>Invoice total</span><strong id="invoice-total"></strong></div><div><span>Difference</span><strong id="difference"></strong></div></div>
+<div class="scroll"><table><caption>GST by line item</caption><thead><tr><th>Item</th><th>Qty</th><th>GST rate</th><th>GST amount</th></tr></thead><tbody id="invoice-lines"></tbody></table></div>
+<p class="note" id="tax-note"></p></div></section>
+<section id="khata" aria-labelledby="khata-title" hidden>
+<h1 id="khata-title">History &amp; khata</h1><p class="intro">Filter the order register and record a payment against the sample account.</p>
+<div class="columns"><div class="surface"><h2>Order register</h2><form id="filter" class="controls"><label>From<input id="from" type="date"></label><label>To<input id="to" type="date"></label><button>Apply dates</button><button type="button" class="quiet" id="clear">Clear</button></form>
+<p class="note" id="filter-status" role="status"></p>
+<div class="scroll"><table><thead><tr><th>Order</th><th>Date</th><th>Total</th></tr></thead><tbody id="history"></tbody></table></div></div>
+<div class="surface"><h2>Customer account</h2><div class="metric"><span>Balance due</span><strong id="balance"></strong></div>
+<form id="payment"><label for="amount">Payment amount (₹)</label><input type="number" step=".01" min=".01" id="amount" value="500" required><button>Record payment</button></form>
+<p class="note" id="receipt" role="status"></p></div></div></section>
+<section id="stock" aria-labelledby="stock-title" hidden><h1 id="stock-title">Stock &amp; cancellation</h1><p class="intro">Sell the final available unit, then cancel the order to return it to stock.</p>
+<div class="columns"><div class="surface"><h2>Stock counter</h2><div class="toolbar"><div><label for="sku">Product</label><select id="sku"><option value="3">Chilli powder · SPC-001</option><option value="4">Cow ghee · DRY-001</option><option value="1">Basmati rice · GRN-001</option><option value="2">Sunflower oil · OIL-001</option></select></div></div>
+<div class="metrics"><div><span>Physical</span><strong id="physical"></strong></div><div><span>Reserved</span><strong id="reserved"></strong></div><div><span>Sellable</span><strong id="sellable"></strong></div></div>
+<form id="sale" class="controls"><div><label for="checkout">Checkout</label><select id="checkout"><option value="cash">Single product · cash</option><option value="khata">Add rice + SAVE10 · khata</option></select></div><label>Quantity<input id="quantity" type="number" min="1" step="1" value="1" required></label><button>Place order</button></form>
+<p class="note" id="stock-status" role="status"></p></div>
+<div class="surface"><h2>Cancellations</h2><p class="hint">Choose a sale to return its items. Wholesale reservations stay in place.</p>
+<label for="cancel-order">Order to cancel</label><select id="cancel-order"></select><button type="button" class="quiet" id="cancel">Cancel selected order</button>
+<p class="note" id="cancel-status" role="status"></p></div></div></section>
+</main><footer><span>Synthetic records · Refresh to start a new shift</span><a href="https://eswaryeluri-13.github.io/Tillmatch/">Open Tillmatch ↗</a></footer></div>
+<noscript>This desk uses JavaScript to run the ticket fixes in your browser.</noscript><script>(() => {
+const publicConfig = {"tax":{"defaultRate":0.18,"hsnSlabs":{"1006":5,"1104":5,"1508":5,"1512":5,"1701":5,"2106":18,"0713":5,"0405":12,"0904":12,"0902":18,"0901":18}},"coupons":{"SAVE10":{"type":"percent","value":10,"minOrder":500,"maxDiscount":150,"active":true,"description":"10% off on orders above ₹500 (max ₹150)"},"FLAT50":{"type":"flat","value":50,"minOrder":300,"maxDiscount":50,"active":true,"description":"Flat ₹50 off on orders above ₹300"},"WELCOME":{"type":"percent","value":5,"minOrder":0,"maxDiscount":100,"active":true,"description":"5% welcome discount (up to ₹100)"},"WHOLESALE15":{"type":"percent","value":15,"minOrder":2000,"maxDiscount":400,"active":true,"description":"15% off bulk orders above ₹2,000 (max ₹400)"},"DIWALI20":{"type":"percent","value":20,"minOrder":1000,"maxDiscount":250,"active":false,"description":"Expired festive promo"}},"inventory":{"defaultReorderLevel":10,"allowBackorder":false},"shop":{"name":"ShopLedger · Demo store","address":"Workshop sample","phone":"—","gstin":"—","stateCode":"Maharashtra"}};
+const factories = {
+"lib/pricing": function(require, module, exports) {
+var tax = require('./tax');
+var coupons = require('./coupons');
+
+function round2(n) {
+  return Math.round((Number(n) + 1e-9) * 100) / 100;
+}
+
+exports.round2 = round2;
+
+exports.subtotal = function (items) {
+  var s = 0;
+  for (var i = 0; i < items.length; i++) {
+    s += Number(items[i].price) * Number(items[i].qty);
+  }
+  return round2(s);
+};
+
+exports.discount = function (subtotal, code) {
+  return coupons.calculateDiscount(subtotal, code);
+};
+
+// Updated Jul 2021 (Vikram):
+// 1. Apportion cart-level coupon discount across line items proportionally
+// 2. Apply item-specific HSN GST slab (5%, 12%, 18%) on post-discount taxable value
+exports.computeTotals = function (items, code) {
+  var sub = exports.subtotal(items);
+  var disc = exports.discount(sub, code);
+  var discountRatio = sub > 0 ? disc / sub : 0;
+
+  var totalTax = 0;
+  var lineBreakdowns = [];
+
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    var lineGross = round2(Number(it.price) * Number(it.qty));
+    var lineDiscount = round2(lineGross * discountRatio);
+    var lineTaxable = round2(lineGross - lineDiscount);
+    var rate = tax.getRateForItem(it);
+    var lineTax = round2(lineTaxable * rate);
+
+    totalTax = round2(totalTax + lineTax);
+    lineBreakdowns.push({
+      id: it.id,
+      name: it.name,
+      hsn: it.hsn || '',
+      gstPercent: Math.round(rate * 100),
+      gross: lineGross,
+      discount: lineDiscount,
+      taxable: lineTaxable,
+      tax: lineTax,
+      net: round2(lineTaxable + lineTax)
+    });
+  }
+
+  var taxable = round2(sub - disc);
+  var split = tax.splitCgstSgst(totalTax);
+
+  return {
+    subtotal: round2(sub),
+    discount: round2(disc),
+    taxable: taxable,
+    tax: round2(totalTax),
+    cgst: split.cgst,
+    sgst: split.sgst,
+    total: round2(taxable + totalTax),
+    lines: lineBreakdowns
+  };
+};
+
+},
+"lib/coupons": function(require, module, exports) {
+var config = require('../config');
+
+function round2(n) {
+  return Math.round((Number(n) + 1e-9) * 100) / 100;
+}
+
+exports.normalizeCode = function (code) {
+  if (!code) return '';
+  return String(code).trim().toUpperCase();
+};
+
+exports.getCoupon = function (code) {
+  var clean = exports.normalizeCode(code);
+  if (!clean) return null;
+  var c = config.coupons[clean];
+  if (!c || c.active === false) return null;
+  return {
+    code: clean,
+    type: c.type,
+    value: c.value,
+    minOrder: c.minOrder || 0,
+    maxDiscount: c.maxDiscount || null,
+    description: c.description || ''
+  };
+};
+
+exports.validate = function (code, subtotal) {
+  var clean = exports.normalizeCode(code);
+  if (!clean) return { valid: true, code: '', discount: 0 };
+
+  var c = config.coupons[clean];
+  if (!c) {
+    return { valid: false, error: 'Invalid coupon code: ' + clean };
+  }
+  if (c.active === false) {
+    return { valid: false, error: 'Coupon ' + clean + ' has expired' };
+  }
+  if (c.minOrder && subtotal < c.minOrder) {
+    return {
+      valid: false,
+      error: 'Coupon ' + clean + ' requires a minimum order subtotal of ₹' + c.minOrder
+    };
+  }
+
+  var disc = exports.calculateDiscount(subtotal, clean);
+  return {
+    valid: true,
+    code: clean,
+    discount: disc,
+    coupon: c
+  };
+};
+
+exports.calculateDiscount = function (subtotal, code) {
+  var c = exports.getCoupon(code);
+  if (!c || subtotal <= 0) return 0;
+  if (c.minOrder && subtotal < c.minOrder) return 0;
+
+  var disc = 0;
+  if (c.type === 'percent') {
+    disc = (subtotal * c.value) / 100;
+    if (c.maxDiscount && disc > c.maxDiscount) {
+      disc = c.maxDiscount;
+    }
+  } else if (c.type === 'flat') {
+    disc = Math.min(c.value, subtotal);
+  }
+
+  return round2(Math.min(disc, subtotal));
+};
+
+exports.listActive = function () {
+  var result = [];
+  var keys = Object.keys(config.coupons || {});
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    var c = config.coupons[k];
+    if (c && c.active !== false) {
+      result.push({
+        code: k,
+        type: c.type,
+        value: c.value,
+        minOrder: c.minOrder || 0,
+        maxDiscount: c.maxDiscount || null,
+        description: c.description || ''
+      });
+    }
+  }
+  return result;
+};
+
+},
+"lib/tax": function(require, module, exports) {
+var config = require('../config');
+
+function round2(n) {
+  return Math.round((Number(n) + 1e-9) * 100) / 100;
+}
+
+exports.round2 = round2;
+
+// Resolves the GST rate (as a decimal, e.g. 0.05, 0.12, 0.18) for a product or order line item
+exports.getRateForItem = function (item) {
+  if (!item) return config.tax.defaultRate;
+
+  if (typeof item.gstRate === 'number' && !isNaN(item.gstRate)) {
+    return item.gstRate > 1 ? item.gstRate / 100 : item.gstRate;
+  }
+
+  if (item.hsn && config.tax.hsnSlabs && config.tax.hsnSlabs[item.hsn] != null) {
+    return config.tax.hsnSlabs[item.hsn] / 100;
+  }
+
+  return config.tax.defaultRate;
+};
+
+exports.getSlabPercent = function (item) {
+  return Math.round(exports.getRateForItem(item) * 100);
+};
+
+// Intra-state Maharashtra supply splits GST equally into CGST + SGST
+exports.splitCgstSgst = function (taxAmount) {
+  var half = round2(taxAmount / 2);
+  var remainder = round2(taxAmount - half);
+  return {
+    cgst: half,
+    sgst: remainder
+  };
+};
+
+},
+"lib/dates": function(require, module, exports) {
+// Date utilities for ShopLedger (Indian DD/MM/YYYY format)
+
+function pad2(n) {
+  return ('0' + n).slice(-2);
+}
+
+exports.today = function () {
+  var d = new Date();
+  return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear();
+};
+
+// Added for date-picker filtering (Vikram, Oct 2021)
+// Accepts either DD/MM/YYYY or YYYY-MM-DD and normalizes for string comparison
+exports.normalizeDateKey = function (str) {
+  if (!str) return '';
+  var s = String(str).trim();
+  var dayFirst = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
+  if (dayFirst) return dayFirst[3] + '-' + pad2(dayFirst[2]) + '-' + pad2(dayFirst[1]);
+  return s;
+};
+
+exports.getFiscalYear = function (dateStr) {
+  var s = exports.normalizeDateKey(dateStr);
+  var parts = s.split('-');
+  if (parts.length !== 3) return 'FY21-22';
+  var month = parseInt(parts[1], 10);
+  var year = parseInt(parts[0], 10);
+  if (month >= 4) {
+    return 'FY' + String(year).slice(-2) + '-' + String(year + 1).slice(-2);
+  }
+  return 'FY' + String(year - 1).slice(-2) + '-' + String(year).slice(-2);
+};
+
+},
+"lib/inventory": function(require, module, exports) {
+var config = require('../config');
+
+function find(products, id) {
+  for (var i = 0; i < products.length; i++) {
+    if (products[i].id == id) return products[i];
+  }
+  return null;
+}
+
+exports.find = find;
+
+// Vikram (2021-06): sellable stock excludes units held for wholesale quotes
+function getSellableStock(product) {
+  if (!product) return 0;
+  var reserved = Number(product.reserved || 0);
+  return Math.max(0, Number(product.stock || 0) - reserved);
+}
+
+exports.getSellableStock = getSellableStock;
+
+// returns {ok: true} or {ok: false, msg: '...'}
+exports.check = function (products, items) {
+  var requested = new Map();
+  for (var i = 0; i < items.length; i++) {
+    var p = find(products, items[i].id);
+    if (!p) return { ok: false, msg: 'Unknown product ' + items[i].id };
+
+    var sellable = getSellableStock(p);
+    var qty = Number(items[i].qty);
+    if (!Number.isSafeInteger(qty) || qty <= 0) return { ok: false, msg: 'Quantity must be a positive whole number' };
+    var total = (requested.get(p.id) || 0) + qty;
+    requested.set(p.id, total);
+    if (total > sellable) {
+      return {
+        ok: false,
+        msg: p.name + ' is out of stock (' + sellable + ' sellable available)'
+      };
+    }
+  }
+  return { ok: true };
+};
+
+// Deducts committed order quantities from physical stock
+exports.reserve = function (products, items) {
+  for (var i = 0; i < items.length; i++) {
+    var p = find(products, items[i].id);
+    if (p) {
+      p.stock -= Number(items[i].qty);
+    }
+  }
+};
+
+// Reverse the physical deduction and preserve the wholesale hold.
+exports.release = function (products, items) {
+  for (var i = 0; i < items.length; i++) {
+    var p = find(products, items[i].id ?? items[i].productId);
+    if (!p) continue;
+    p.stock = Number(p.stock || 0) + Number(items[i].qty);
+  }
+};
+
+exports.summarize = function (products) {
+  var totalSkus = products.length;
+  var outOfStockCount = 0;
+  var lowStockCount = 0;
+  var totalValuation = 0;
+
+  for (var i = 0; i < products.length; i++) {
+    var p = products[i];
+    var sellable = getSellableStock(p);
+    var reorder = p.reorderLevel || config.inventory.defaultReorderLevel;
+
+    totalValuation += Number(p.stock || 0) * Number(p.price || 0);
+    if (sellable === 0) {
+      outOfStockCount++;
+    } else if (sellable <= reorder) {
+      lowStockCount++;
+    }
+  }
+
+  return {
+    totalSkus: totalSkus,
+    outOfStockCount: outOfStockCount,
+    lowStockCount: lowStockCount,
+    totalValuation: Math.round(totalValuation * 100) / 100
+  };
+};
+
+},
+"lib/ledger": function(require, module, exports) {
+var dates = require('./dates');
+
+function round2(n) {
+  return Math.round((Number(n) + 1e-9) * 100) / 100;
+}
+
+function findCustomer(db, id) {
+  if (!id || !db.customers) return null;
+  for (var i = 0; i < db.customers.length; i++) {
+    if (db.customers[i].id == id) return db.customers[i];
+  }
+  return null;
+}
+
+exports.findCustomer = findCustomer;
+
+exports.listCustomers = function (db) {
+  return (db.customers || []).map(function (c) {
+    return {
+      id: c.id,
+      name: c.name,
+      phone: c.phone,
+      type: c.type || 'Retail',
+      gstin: c.gstin || '',
+      creditLimit: c.creditLimit || 5000,
+      openingBalance: c.openingBalance || 0,
+      totalBilled: c.totalBilled || 0,
+      totalSettled: c.totalSettled || 0,
+      balance: round2((c.openingBalance || 0) + (c.totalBilled || 0) - (c.totalSettled || 0))
+    };
+  });
+};
+
+// Called when an order is placed with paymentMode === 'khata'
+exports.chargeOrderToKhata = function (db, customerId, orderTotal) {
+  var c = findCustomer(db, customerId);
+  if (!c) return { ok: false, error: 'Customer account not found for Khata billing' };
+
+  var currentBalance = round2((c.openingBalance || 0) + (c.totalBilled || 0) - (c.totalSettled || 0));
+  var projected = round2(currentBalance + Number(orderTotal));
+
+  if (c.creditLimit && projected > c.creditLimit) {
+    return {
+      ok: false,
+      error: 'Khata credit limit exceeded for ' + c.name + ' (Limit: ₹' + c.creditLimit + ', Projected: ₹' + projected.toFixed(2) + ')'
+    };
+  }
+
+  c.totalBilled = round2((c.totalBilled || 0) + Number(orderTotal));
+  c.balance = round2((c.openingBalance || 0) + c.totalBilled - (c.totalSettled || 0));
+  return { ok: true, customer: c };
+};
+
+exports.reverseOrderDebit = function (db, customerId, orderTotal) {
+  var c = findCustomer(db, customerId);
+  if (!c) return;
+  c.totalBilled = Math.max(0, round2((c.totalBilled || 0) - Number(orderTotal)));
+  c.balance = round2((c.openingBalance || 0) + c.totalBilled - (c.totalSettled || 0));
+};
+
+// Records a customer payment settling their outstanding Khata balance
+exports.recordSettlement = function (db, customerId, amount, mode, note) {
+  var c = findCustomer(db, customerId);
+  if (!c) return { ok: false, error: 'Customer not found' };
+
+  var value = Number(amount);
+  if ((typeof amount !== 'number' && typeof amount !== 'string') ||
+      !Number.isFinite(value) || value <= 0 || round2(value) !== value ||
+      !Number.isSafeInteger(Math.round(value * 100))) {
+    return { ok: false, error: 'Settlement amount must be greater than zero' };
+  }
+
+  // Update customer ledger totals
+  c.totalSettled = round2(Number(c.totalSettled || 0) + value);
+  c.balance = round2((c.openingBalance || 0) + (c.totalBilled || 0) - c.totalSettled);
+
+  var entry = {
+    id: db.nextSettlementId++,
+    customerId: c.id,
+    customerName: c.name,
+    date: dates.today(),
+    amount: value,
+    mode: mode || 'upi',
+    note: note || 'Khata settlement'
+  };
+
+  if (!db.settlements) db.settlements = [];
+  db.settlements.unshift(entry);
+
+  return {
+    ok: true,
+    settlement: entry,
+    customer: c
+  };
+};
+
+},
+"lib/orders": function(require, module, exports) {
+var dates = require('./dates');
+var inventory = require('./inventory');
+var ledger = require('./ledger');
+
+exports.add = function (db, orderData) {
+  var order = {
+    id: db.nextOrderId++,
+    date: orderData.date || dates.today(),
+    customer: orderData.customer || 'Walk-in',
+    customerId: orderData.customerId || null,
+    paymentMode: orderData.paymentMode || 'cash',
+    status: orderData.status || 'completed',
+    items: orderData.items || [],
+    coupon: orderData.coupon || '',
+    subtotal: orderData.subtotal,
+    discount: orderData.discount,
+    tax: orderData.tax,
+    total: orderData.total
+  };
+
+  db.orders.push(order);
+  return order;
+};
+
+exports.get = function (db, id) {
+  for (var i = 0; i < db.orders.length; i++) {
+    if (db.orders[i].id == id) return db.orders[i];
+  }
+  return null;
+};
+
+// Added Aug 2021 (Rohit): cancel an order and release its inventory
+exports.cancel = function (db, id, reason) {
+  var order = exports.get(db, id);
+  if (!order) return { ok: false, error: 'Order not found' };
+  if (order.status === 'cancelled') {
+    return { ok: false, error: 'Order #' + order.id + ' is already cancelled' };
+  }
+
+  order.status = 'cancelled';
+  order.cancelledAt = dates.today();
+  order.cancelReason = reason || 'Cancelled by operator';
+
+  // Return items to stock
+  inventory.release(db.products, order.items);
+
+  // If billed to customer khata, reverse the debit on their credit account
+  if (order.paymentMode === 'khata' && order.customerId) {
+    ledger.reverseOrderDebit(db, order.customerId, order.total);
+  }
+
+  return { ok: true, order: order };
+};
+
+// Lists orders with optional search, status, and date range filters (newest first)
+exports.list = function (db, filters) {
+  var opts = filters || {};
+  var list = db.orders.slice();
+
+  if (opts.status && opts.status !== 'all') {
+    list = list.filter(function (o) {
+      return (o.status || 'completed') === opts.status;
+    });
+  }
+
+  if (opts.search) {
+    var q = String(opts.search).toLowerCase().trim();
+    list = list.filter(function (o) {
+      var idMatch = String(o.id).indexOf(q) !== -1;
+      var custMatch = String(o.customer || 'Walk-in').toLowerCase().indexOf(q) !== -1;
+      var couponMatch = String(o.coupon || '').toLowerCase().indexOf(q) !== -1;
+      return idMatch || custMatch || couponMatch;
+    });
+  }
+
+  if (opts.from) {
+    var fromKey = dates.normalizeDateKey(opts.from);
+    list = list.filter(function (o) {
+      return dates.normalizeDateKey(o.date) >= fromKey;
+    });
+  }
+
+  if (opts.to) {
+    var toKey = dates.normalizeDateKey(opts.to);
+    list = list.filter(function (o) {
+      return dates.normalizeDateKey(o.date) <= toKey;
+    });
+  }
+
+  // newest first
+  return list.sort(function (a, b) {
+    return dates.normalizeDateKey(b.date).localeCompare(dates.normalizeDateKey(a.date)) || Number(b.id) - Number(a.id);
+  });
+};
+
+},
+"lib/invoice": function(require, module, exports) {
+var config = require('../config');
+var pricing = require('./pricing');
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function round2(n) {
+  return Math.round((Number(n) + 1e-9) * 100) / 100;
+}
+
+// added for the accountant, 2021-11 (Neha)
+exports.computeInvoiceFigures = function (order) {
+  var items = order.items || [];
+  var totals = pricing.computeTotals(items, order.coupon);
+  var rows = totals.lines.map(function (line, index) {
+    var item = items[index];
+    return {
+      name: item.name,
+      sku: item.sku || '-',
+      hsn: line.hsn || '-',
+      qty: item.qty,
+      price: Number(item.price),
+      gstPercent: line.gstPercent,
+      line: line.gross,
+      lineTax: line.tax
+    };
+  });
+  return {
+    subtotal: totals.subtotal,
+    discount: totals.discount,
+    tax: totals.tax,
+    cgst: totals.cgst,
+    sgst: totals.sgst,
+    total: totals.total,
+    rows: rows
+  };
+};
+
+exports.render = function (order) {
+  var calc = exports.computeInvoiceFigures(order);
+  var rowsHtml = '';
+
+  calc.rows.forEach(function (r, idx) {
+    rowsHtml += '<tr>' +
+      '<td>' + (idx + 1) + '</td>' +
+      '<td><strong>' + esc(r.name) + '</strong><div style="font-size:11px;color:#64748b">SKU: ' + esc(r.sku) + '</div></td>' +
+      '<td>' + esc(r.hsn) + '</td>' +
+      '<td class="r">' + r.qty + '</td>' +
+      '<td class="r">₹' + r.price.toFixed(2) + '</td>' +
+      '<td class="r">' + r.gstPercent + '%</td>' +
+      '<td class="r">₹' + r.lineTax.toFixed(2) + '</td>' +
+      '<td class="r"><strong>₹' + r.line.toFixed(2) + '</strong></td>' +
+      '</tr>';
+  });
+
+  var ledgerDiff = round2(calc.total - Number(order.total || 0));
+  var mismatchBanner = '';
+  if (Math.abs(ledgerDiff) >= 0.01) {
+    mismatchBanner = '<div class="warn-box">' +
+      '<strong>Accountant Reconciliation Notice:</strong> Invoice computed total (₹' + calc.total.toFixed(2) + ') ' +
+      'differs from Order Ledger recorded total (₹' + Number(order.total).toFixed(2) + ') by ' +
+      (ledgerDiff > 0 ? '+₹' : '-₹') + Math.abs(ledgerDiff).toFixed(2) + '.' +
+      '</div>';
+  }
+
+  return '<!doctype html><html><head><meta charset="utf-8">' +
+    '<title>Tax Invoice #' + order.id + ' - ' + esc(config.shop.name) + '</title>' +
+    '<style>' +
+    'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#f1f5f9;color:#0f172a;margin:0;padding:32px 16px}' +
+    '.sheet{max-width:780px;margin:0 auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:32px;box-shadow:0 4px 12px rgba(15,23,42,0.06)}' +
+    '.hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:18px;margin-bottom:20px}' +
+    '.shop-title{font-size:22px;font-weight:700;margin:0 0 4px 0;color:#0f172a}' +
+    '.meta{font-size:13px;color:#475569;line-height:1.5}' +
+    '.badge{display:inline-block;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:700;text-transform:uppercase;background:#e2e8f0;color:#1e293b}' +
+    '.info-grid{display:flex;justify-content:space-between;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:14px 18px;margin-bottom:20px;font-size:13px}' +
+    'table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px}' +
+    'th{background:#f1f5f9;color:#334155;font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:0.03em;padding:10px 8px;border-bottom:2px solid #cbd5e1;text-align:left}' +
+    'td{padding:10px 8px;border-bottom:1px solid #e2e8f0;vertical-align:top}' +
+    '.r{text-align:right}' +
+    '.totals-wrap{display:flex;justify-content:flex-end}' +
+    '.totals-table{width:320px;font-size:13px}' +
+    '.totals-table td{padding:6px 8px;border-bottom:1px solid #f1f5f9}' +
+    '.totals-table tr.grand td{font-size:16px;font-weight:700;border-top:2px solid #0f172a;border-bottom:none;padding-top:10px}' +
+    '.warn-box{margin-top:20px;padding:12px 16px;background:#fef2f2;border:1px solid #fecaca;border-left:4px solid #dc2626;color:#991b1b;font-size:13px;border-radius:4px}' +
+    '.actions{margin-top:24px;padding-top:16px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#64748b}' +
+    '.btn-print{background:#0f172a;color:#fff;border:none;padding:8px 16px;border-radius:5px;cursor:pointer;font-size:13px;font-weight:600}' +
+    '@media print{body{background:#fff;padding:0}.sheet{border:none;box-shadow:none;padding:0}.btn-print{display:none}}' +
+    '</style></head><body>' +
+    '<div class="sheet">' +
+    '<div class="hdr">' +
+    '<div><h1 class="shop-title">' + esc(config.shop.name) + '</h1>' +
+    '<div class="meta">' + esc(config.shop.address) + '<br>Phone: ' + esc(config.shop.phone) + '<br><strong>GSTIN: ' + esc(config.shop.gstin) + '</strong> &middot; State: ' + esc(config.shop.stateCode) + '</div></div>' +
+    '<div style="text-align:right"><span class="badge">Tax Invoice</span>' +
+    '<h2 style="margin:8px 0 2px 0;font-size:18px">INV-' + order.id + '</h2>' +
+    '<div class="meta">Date: ' + esc(order.date) + '<br>Status: ' + esc((order.status || 'completed').toUpperCase()) + '</div></div>' +
+    '</div>' +
+    '<div class="info-grid">' +
+    '<div><strong>Billed To:</strong><br>' + esc(order.customer || 'Walk-in Customer') + '</div>' +
+    '<div><strong>Payment Mode:</strong><br>' + esc((order.paymentMode || 'cash').toUpperCase()) + '</div>' +
+    '<div><strong>Promo Applied:</strong><br>' + (order.coupon ? esc(order.coupon) : 'None') + '</div>' +
+    '</div>' +
+    '<table><thead><tr><th>#</th><th>Item Description</th><th>HSN</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">GST %</th><th class="r">GST Amt</th><th class="r">Line Gross</th></tr></thead>' +
+    '<tbody>' + rowsHtml + '</tbody></table>' +
+    '<div class="totals-wrap"><table class="totals-table">' +
+    '<tr><td>Gross Subtotal</td><td class="r">₹' + calc.subtotal.toFixed(2) + '</td></tr>' +
+    '<tr><td>CGST + SGST (Total GST)</td><td class="r">₹' + calc.tax.toFixed(2) + '</td></tr>' +
+    (calc.discount ? '<tr><td>Coupon Discount (' + esc(order.coupon) + ')</td><td class="r" style="color:#16a34a">-₹' + calc.discount.toFixed(2) + '</td></tr>' : '') +
+    '<tr class="grand"><td>Invoice Total</td><td class="r">₹' + calc.total.toFixed(2) + '</td></tr>' +
+    '</table></div>' +
+    mismatchBanner +
+    '<div class="actions">' +
+    '<span>Computer generated tax invoice &middot; Subject to Pune Jurisdiction</span>' +
+    '<button class="btn-print" onclick="window.print()">Print Invoice</button>' +
+    '</div>' +
+    '</div></body></html>';
+};
+
+},
+"routes/orders": function(require, module, exports) {
+var express = require('express');
+var store = require('../lib/store');
+var inventory = require('../lib/inventory');
+var pricing = require('../lib/pricing');
+var coupons = require('../lib/coupons');
+var orders = require('../lib/orders');
+var ledger = require('../lib/ledger');
+
+var router = express.Router();
+
+router.get('/orders', function (req, res) {
+  var db = store.read();
+  var filters = {
+    status: req.query.status || 'all',
+    search: req.query.search || '',
+    from: req.query.from || '',
+    to: req.query.to || ''
+  };
+  res.json(orders.list(db, filters));
+});
+
+router.get('/orders/:id', function (req, res) {
+  var db = store.read();
+  var o = orders.get(db, req.params.id);
+  if (!o) return res.status(404).json({ error: 'Order not found' });
+  res.json(o);
+});
+
+router.post('/orders', function (req, res) {
+  var db = store.read();
+  var body = req.body || {};
+  var items = [];
+
+  if (!body.items || !body.items.length) {
+    return res.status(400).json({ error: 'Pick at least one item to place an order' });
+  }
+
+  for (var i = 0; i < body.items.length; i++) {
+    var p = inventory.find(db.products, body.items[i].id);
+    if (!p) {
+      return res.status(400).json({ error: 'Unknown product ID ' + body.items[i].id });
+    }
+    var q = parseInt(body.items[i].qty, 10);
+    if (!q || q < 1) q = 1;
+
+    // Note: hsn is stored on line items; tax slab is resolved via lib/tax.js
+    items.push({
+      id: p.id,
+      sku: p.sku,
+      name: p.name,
+      hsn: p.hsn,
+      price: p.price,
+      qty: q
+    });
+  }
+
+  var stock = inventory.check(db.products, items);
+  if (!stock.ok) {
+    return res.status(409).json({ error: stock.msg });
+  }
+
+  var sub = pricing.subtotal(items);
+  var rawCoupon = coupons.normalizeCode(body.coupon);
+  if (rawCoupon) {
+    var checkCoupon = coupons.validate(rawCoupon, sub);
+    if (!checkCoupon.valid) {
+      return res.status(400).json({ error: checkCoupon.error });
+    }
+  }
+
+  var totals = pricing.computeTotals(items, rawCoupon);
+  var paymentMode = (body.paymentMode || 'cash').toLowerCase();
+  var customerName = (body.customer || '').trim() || 'Walk-in';
+  var customerId = body.customerId ? Number(body.customerId) : null;
+
+  if (customerId) {
+    var custObj = ledger.findCustomer(db, customerId);
+    if (custObj) {
+      customerName = custObj.name;
+    }
+  }
+
+  if (paymentMode === 'khata') {
+    if (!customerId) {
+      return res.status(400).json({ error: 'Select a registered Khata customer account for credit billing' });
+    }
+    var khataRes = ledger.chargeOrderToKhata(db, customerId, totals.total);
+    if (!khataRes.ok) {
+      return res.status(409).json({ error: khataRes.error });
+    }
+  }
+
+  inventory.reserve(db.products, items);
+
+  var order = orders.add(db, {
+    customer: customerName,
+    customerId: customerId,
+    paymentMode: paymentMode,
+    status: body.status || 'completed',
+    items: items,
+    coupon: rawCoupon,
+    subtotal: totals.subtotal,
+    discount: totals.discount,
+    tax: totals.tax,
+    total: totals.total
+  });
+
+  store.appendAudit(db, 'ORDER_CREATED', 'Order #' + order.id + ' (' + customerName + ') ₹' + order.total.toFixed(2));
+  store.write(db);
+
+  res.status(201).json(order);
+});
+
+router.post('/orders/:id/cancel', function (req, res) {
+  var db = store.read();
+  var reason = (req.body && req.body.reason) ? req.body.reason : 'Cancelled from order desk';
+  var result = orders.cancel(db, req.params.id, reason);
+
+  if (!result.ok) {
+    return res.status(400).json({ error: result.error });
+  }
+
+  store.appendAudit(db, 'ORDER_CANCELLED', 'Order #' + result.order.id + ' cancelled');
+  store.write(db);
+
+  res.json(result.order);
+});
+
+module.exports = router;
+
+},
+"routes/customers": function(require, module, exports) {
+var express = require('express');
+var store = require('../lib/store');
+var ledger = require('../lib/ledger');
+
+var router = express.Router();
+
+router.get('/customers', function (req, res) {
+  var db = store.read();
+  res.json({
+    customers: ledger.listCustomers(db),
+    settlements: (db.settlements || []).slice(0, 25)
+  });
+});
+
+router.post('/customers/:id/settle', function (req, res) {
+  var db = store.read();
+  var body = req.body || {};
+
+  // Pass amount directly from request payload
+  var result = ledger.recordSettlement(
+    db,
+    req.params.id,
+    body.amount,
+    body.mode || 'upi',
+    body.note || ''
+  );
+
+  if (!result.ok) {
+    return res.status(400).json({ error: result.error });
+  }
+
+  store.appendAudit(
+    db,
+    'KHATA_SETTLEMENT',
+    result.customer.name + ' settled ₹' + body.amount + ' via ' + (body.mode || 'upi').toUpperCase()
+  );
+  store.write(db);
+
+  res.status(201).json(result);
+});
+
+module.exports = router;
+
+}
+};
+// Run the starter's own Express handlers in this tab. Reads are snapshots, and
+// only a call to store.write commits a change, as with the starter's JSON store.
+let database;
+const handlers = new Map();
+const router = {
+  get(path, handler) { handlers.set('GET ' + path, handler); },
+  post(path, handler) { handlers.set('POST ' + path, handler); }
+};
+const memoryStore = {
+  read() { return structuredClone(database); },
+  write(next) { database = structuredClone(next); },
+  appendAudit(db, action, detail) { db.auditLog.push({action, detail}); }
+};
+const cache = new Map([
+  ['config', publicConfig], ['lib/store', memoryStore], ['express', {Router: () => router}]
+]);
+function loadModule(id) {
+  if (cache.has(id)) return cache.get(id);
+  const module = {exports: {}};
+  const resolve = name => {
+    if (name.startsWith('../')) return loadModule(name.slice(3));
+    if (name.startsWith('./')) return loadModule(id.split('/')[0] + '/' + name.slice(2));
+    return loadModule(name);
+  };
+  factories[id](resolve, module, module.exports);
+  cache.set(id, module.exports);
+  return module.exports;
+}
+loadModule('routes/orders');
+loadModule('routes/customers');
+const invoice = loadModule('lib/invoice');
+const inventory = loadModule('lib/inventory');
+function runRoute(key, {params = {}, body = {}, query = {}} = {}) {
+  let status = 200;
+  let result;
+  const response = {
+    status(code) { status = code; return this; },
+    json(payload) { result = payload; }
+  };
+  handlers.get(key)({params, body, query}, response);
+  if (status >= 400) throw Error(result.error);
+  return result;
+}
+
+function sampleShift() {
+  const products = [
+    {id: 1, sku: 'GRN-001', name: 'Basmati rice', hsn: '1006', price: 640, stock: 18, reserved: 2},
+    {id: 2, sku: 'OIL-001', name: 'Sunflower oil', hsn: '1512', price: 190, stock: 22, reserved: 4},
+    {id: 3, sku: 'SPC-001', name: 'Chilli powder', hsn: '0904', price: 220, stock: 4, reserved: 3},
+    {id: 4, sku: 'DRY-001', name: 'Cow ghee', hsn: '0405', price: 450, stock: 1, reserved: 0},
+    {id: 5, sku: 'OIL-002', name: 'Groundnut oil', hsn: '1508', price: 1120, stock: 9, reserved: 1},
+    {id: 6, sku: 'BEV-001', name: 'Tea assortment', hsn: '0902', price: 500, stock: 20, reserved: 0}
+  ];
+  function sale(id, date, lines, coupon, total, state = 'completed') {
+    const items = lines.map(([productId, qty]) => {
+      const {sku, name, hsn, price} = products.find(p => p.id === productId);
+      return {id: productId, sku, name, hsn, price, qty};
+    });
+    return {id, date, items, coupon, total, customer: 'Sample counter', status: state, paymentMode: 'cash'};
+  }
+  return {
+    products, nextOrderId: 1009, nextSettlementId: 501, auditLog: [], settlements: [],
+    customers: [{id: 1, name: 'Demo khata account', openingBalance: 450, totalBilled: 1982.01,
+      totalSettled: 1200, creditLimit: 5000}],
+    orders: [
+      sale(1001, '28/12/2021', [[1, 1]], '', 672),
+      sale(1002, '05/01/2022', [[1, 1], [2, 2]], 'SAVE10', 963.90),
+      sale(1003, '14/01/2022', [[3, 1]], '', 246.40),
+      sale(1004, '30/01/2022', [[5, 2]], 'SAVE10', 2194.50),
+      sale(1007, '10/03/2022', [[1, 1], [2, 2]], '', 1071, 'pending'),
+      sale(1008, '15/03/2022', [[6, 1]], '', 590)
+    ]
+  };
+}
+
+const byId = id => document.getElementById(id);
+const money = value => new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR'}).format(value);
+database = sampleShift();
+let dateRange = {};
+const cancellable = [1007];
+function message(id, text, error = false) {
+  const element = byId(id);
+  element.textContent = text;
+  element.toggleAttribute('data-error', error);
+}
+function populate(select, options, selected) {
+  select.replaceChildren(...options.map(([id, name]) => new Option(name, id)));
+  select.value = String(selected);
+}
+function table(id, rows) {
+  byId(id).replaceChildren(...rows.map(fields => {
+    const row = document.createElement('tr');
+    for (const value of fields) row.insertCell().textContent = value;
+    return row;
+  }));
+}
+function selectedInvoice() {
+  return runRoute('GET /orders/:id', {params: {id: byId('invoice-order').value}});
+}
+function renderInvoice() {
+  const selected = byId('invoice-order').value || '1002';
+  populate(byId('invoice-order'), runRoute('GET /orders').map(o => [o.id, '#' + o.id + ' · ' + o.date]), selected);
+  const order = selectedInvoice();
+  const figures = invoice.computeInvoiceFigures(order);
+  byId('billed').textContent = money(order.total);
+  byId('invoice-total').textContent = money(figures.total);
+  byId('difference').textContent = money(figures.total - order.total);
+  table('invoice-lines', figures.rows.map(row => [row.name, row.qty, row.gstPercent + '%', money(row.lineTax)]));
+  message('tax-note', 'Subtotal ' + money(figures.subtotal) + ' · Discount ' + money(figures.discount) +
+    (order.coupon ? ' (' + order.coupon + ')' : '') + ' · Total GST ' + money(figures.tax));
+}
+function renderAccount() {
+  const {customers} = runRoute('GET /customers');
+  byId('balance').textContent = money(customers[0].balance);
+  const orders = runRoute('GET /orders', {query: dateRange});
+  table('history', orders.map(o => ['#' + o.id, o.date, money(o.total)]));
+  message('filter-status', orders.length ? orders.length + ' orders · newest first' : 'No orders in this date range.');
+}
+function renderStock() {
+  const item = inventory.find(database.products, byId('sku').value);
+  byId('physical').textContent = item.stock;
+  byId('reserved').textContent = item.reserved;
+  byId('sellable').textContent = inventory.getSellableStock(item);
+  const selected = byId('cancel-order').value || cancellable[0];
+  populate(byId('cancel-order'), cancellable.map(id => {
+    const order = runRoute('GET /orders/:id', {params: {id}});
+    return [id, '#' + id + ' · ' + order.status];
+  }), selected);
+}
+function showDesk() {
+  const target = location.hash.slice(1);
+  const view = ['invoice', 'khata', 'stock'].includes(target) ? target : 'invoice';
+  for (const section of document.querySelectorAll('main section')) section.hidden = section.id !== view;
+  for (const link of document.querySelectorAll('[data-link]')) {
+    if (link.dataset.link === view) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  ({invoice: renderInvoice, khata: renderAccount, stock: renderStock})[view]();
+  document.title = byId(view + '-title').textContent + ' · ShopLedger';
+}
+byId('invoice-order').onchange = renderInvoice;
+byId('print').onclick = () => {
+  const html = invoice.render(selectedInvoice());
+  const url = URL.createObjectURL(new Blob([html], {type: 'text/html;charset=utf-8'}));
+  window.open(url, '_blank', 'noopener');
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+};
+byId('filter').onsubmit = event => {
+  event.preventDefault();
+  const from = byId('from').value;
+  const to = byId('to').value;
+  if (from && to && from > to) return message('filter-status', 'Choose an end date on or after the start date.', true);
+  dateRange = {from, to};
+  renderAccount();
+};
+byId('clear').onclick = () => {
+  byId('filter').reset();
+  dateRange = {};
+  renderAccount();
+};
+byId('payment').onsubmit = event => {
+  event.preventDefault();
+  try {
+    const {settlement} = runRoute('POST /customers/:id/settle', {
+      params: {id: 1}, body: {amount: byId('amount').value, mode: 'upi'}
+    });
+    renderAccount();
+    message('receipt', 'Receipt #' + settlement.id + ' · ' + money(settlement.amount) + ' received via UPI.');
+    byId('amount').value = '';
+  } catch (error) { message('receipt', error.message, true); }
+};
+byId('sku').onchange = () => { renderStock(); message('stock-status', ''); };
+byId('sale').onsubmit = event => {
+  event.preventDefault();
+  try {
+    const items = [{id: Number(byId('sku').value), qty: Number(byId('quantity').value)}];
+    const body = {items, status: 'pending', paymentMode: byId('checkout').value};
+    if (body.paymentMode === 'khata') {
+      items.push({id: 1, qty: 1});
+      body.customerId = 1;
+      body.coupon = 'SAVE10';
+    }
+    const order = runRoute('POST /orders', {body});
+    cancellable.unshift(order.id);
+    renderStock();
+    byId('cancel-order').value = String(order.id);
+    message('stock-status', 'Order #' + order.id + ' placed for ' + money(order.total) + '.');
+    message('cancel-status', '');
+  } catch (error) { message('stock-status', error.message, true); }
+};
+byId('cancel').onclick = () => {
+  try {
+    const order = runRoute('POST /orders/:id/cancel', {params: {id: byId('cancel-order').value}});
+    renderStock();
+    message('stock-status', '');
+    message('cancel-status', 'Order #' + order.id + ' cancelled. Stock returned for ' +
+      order.items.map(item => item.qty + ' × ' + item.name).join(', ') + '.');
+  } catch (error) { message('cancel-status', error.message, true); }
+};
+document.querySelector('.skip').onclick = event => { event.preventDefault(); byId('desk').focus(); };
+window.addEventListener('hashchange', showDesk);
+showDesk();
+
+})();</script></body></html>

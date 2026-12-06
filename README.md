@@ -39,4 +39,6 @@ npm run test:browser
 Set `CHROME_PATH` if Chrome is installed outside the standard Windows or Linux path. The [build script](scripts/build.cjs) embeds the matching engine, interface and synthetic examples into the release. CI rebuilds, checks for drift, and tests the resulting file with the network disabled. Passing version tags publish an HTML asset.
 
 ## Project boundary
+
+The three workshop fixes have a separate [live ShopLedger desk](https://eswaryeluri-13.github.io/Tillmatch/workshop/) with interactive invoices, khata payments and inventory cancellations.
 Tillmatch is a new companion application. Its input adapter follows the workshop's public ShopLedger schema. The [workshop addendum](docs/workshop/README.md) contains all three ShopLedger fixes, screenshots and a combined patch. The [workshop CI runs](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/workshop.yml) apply the patch to the original starter revision and test its invoice, order history, customer payments and stock handling.

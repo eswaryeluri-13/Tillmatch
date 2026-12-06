@@ -3,12 +3,18 @@ on:
   push:
     paths:
       - 'docs/workshop/**'
+      - 'workshop/**'
+      - 'release/workshop/**'
       - '.github/workflows/workshop.yml'
   pull_request:
     paths:
       - 'docs/workshop/**'
+      - 'workshop/**'
+      - 'release/workshop/**'
       - '.github/workflows/workshop.yml'
   workflow_dispatch:
+  schedule:
+    - cron: '41 5 * * *'
 permissions:
   contents: read
 
@@ -43,3 +49,17 @@ jobs:
           node ../docs/workshop/verify-routes.cjs .
           git diff --exit-code -- data/db.json
           test ! -e package-lock.json
+      - name: Build the three-ticket demo from the patched starter
+        run: |
+          node workshop/build.cjs starter
+          git diff --exit-code -- release/workshop/index.html
+      - name: Exercise all three demo URLs in Chrome
+        run: |
+          npm ci --ignore-scripts
+          node workshop/check-browser.cjs
+      - name: Check the public workshop deployment
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          curl --fail --silent --show-error --location --max-time 30 https://eswaryeluri-13.github.io/Tillmatch/workshop/ --output "${RUNNER_TEMP}/public-workshop.html"
+          cmp release/workshop/index.html "${RUNNER_TEMP}/public-workshop.html"
+          node workshop/check-browser.cjs https://eswaryeluri-13.github.io/Tillmatch/workshop/

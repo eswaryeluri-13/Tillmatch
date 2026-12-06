@@ -1,5 +1,15 @@
 # ShopLedger workshop · Three-ticket evidence
 
+| Live desk | Try this |
+|---|---|
+| [Invoice and GST](https://eswaryeluri-13.github.io/Tillmatch/workshop/#invoice) | Open invoice #1002, then select #1004 to inspect the ₹150 discount cap. Open the printable invoice to see the original renderer. |
+| [History and khata](https://eswaryeluri-13.github.io/Tillmatch/workshop/#khata) | Filter 1–31 January 2022. Record a ₹500 payment and check the ₹732.01 balance and receipt. |
+| [Stock and cancellation](https://eswaryeluri-13.github.io/Tillmatch/workshop/#stock) | Try two packs of chilli, then one. Choose “Add rice + SAVE10 · khata” to make a ₹826.56 credit sale. Cancel the sale and check both the stock and account. |
+
+The desk runs the patched ShopLedger order and payment handlers, invoice renderer, and business modules in the browser. A small adapter supplies the router and an in-memory store. Sample records are synthetic. Use the navigation within a tab to carry a sale across desks. Refreshing starts a fresh session. The Express routes are also exercised on the pinned starter in CI.
+
+To rebuild the single-file deployment, run `node workshop/build.cjs /path/to/patched-shopledger` from the Tillmatch root. Open `release/workshop/index.html` or serve its directory. With Tillmatch’s dependencies installed, `node workshop/check-browser.cjs` drives all three desks in Chrome. The scheduled CI check compares the hosted file with the release and exercises the same public flows.
+
 Download the [combined patch for all three tickets](all-three-tickets.patch). From a clean starter, run `git apply --check /path/to/all-three-tickets.patch`, then `git apply /path/to/all-three-tickets.patch` and `node --test`. Use the combined patch once on a fresh extraction. It already contains the invoice correction.
 
 | Ticket | Observed before | Verified after |
