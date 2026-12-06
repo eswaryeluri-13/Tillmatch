@@ -1,4 +1,6 @@
 # Codex evidence pack · Tillmatch
+
+**[Public demo](https://eswaryeluri-13.github.io/Tillmatch/)** · **[Scheduled availability check](../.github/workflows/public-demo.yml)** · **[Reusable Codex release skill](../.agents/skills/verify-tillmatch/SKILL.md)**. The public check compares the served HTML with the latest release asset by SHA-256.
 **Entry:** an offline UPI match desk for a kirana shop. A single receipt can correspond to today's sale or an old khata repayment. Equal amounts on the same day can belong to different sales. Tillmatch makes the operator resolve that ambiguity before either sale is counted as reconciled.
 
 **[Runnable release](https://github.com/eswaryeluri-13/Tillmatch/releases/latest)** · **[Commit history](https://github.com/eswaryeluri-13/Tillmatch/commits/main/)** · **[Verification runs](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/verify.yml)**
