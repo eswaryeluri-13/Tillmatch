@@ -1,0 +1,61 @@
+{
+  "orders": [
+    {
+      "id": 301,
+      "date": "06/12/2026",
+      "paymentMode": "upi",
+      "status": "completed",
+      "total": 640
+    },
+    {
+      "id": 302,
+      "date": "06/12/2026",
+      "paymentMode": "upi",
+      "status": "completed",
+      "total": 245
+    },
+    {
+      "id": 303,
+      "date": "06/12/2026",
+      "paymentMode": "upi",
+      "status": "completed",
+      "total": 245
+    },
+    {
+      "id": 304,
+      "date": "06/12/2026",
+      "paymentMode": "upi",
+      "status": "completed",
+      "total": 180
+    },
+    {
+      "id": 305,
+      "date": "06/12/2026",
+      "paymentMode": "upi",
+      "status": "completed",
+      "total": 320
+    },
+    {
+      "id": 306,
+      "date": "06/12/2026",
+      "paymentMode": "upi",
+      "status": "completed",
+      "total": 1750
+    },
+    {
+      "id": 307,
+      "date": "06/12/2026",
+      "paymentMode": "cash",
+      "status": "completed",
+      "total": 90
+    }
+  ],
+  "settlements": [
+    {
+      "id": 81,
+      "date": "06/12/2026",
+      "mode": "upi",
+      "amount": 500
+    }
+  ]
+}
