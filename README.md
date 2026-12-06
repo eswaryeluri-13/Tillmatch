@@ -1,4 +1,6 @@
 # Tillmatch
+
+**[Open the live demo](https://eswaryeluri-13.github.io/Tillmatch/)** to review the sample shift directly in your browser. Imported files are processed on your device.
 Reconcile a kirana shop's UPI receipts, including payments against old khata balances. Open one HTML file, compare the bank credits with the ledger, and export the evidence for each match.
 
 **[Download the runnable release](https://github.com/eswaryeluri-13/Tillmatch/releases/latest)** · **[Codex evidence pack](docs/EVIDENCE.md)** · **[ShopLedger workshop ticket](docs/workshop/README.md)**
