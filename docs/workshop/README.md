@@ -24,6 +24,8 @@ node /path/to/verify-routes.cjs /path/to/patched-shopledger
 
 The verifier starts a loopback server with a temporary copy of the workshop records. It checks the printed invoice and GST report, filtered and default order history, payment rejection and persisted receipts, both final-unit products and the original pending order #1007. For that order it compares every product before and after cancellation. A second cancellation must leave all quantities unchanged.
 
+One checkout exercises all three fixes together. A customer pays ₹500 toward a ₹1,232.01 balance, then buys ₹640 of rice and the last ₹220 pack of chilli on credit. SAVE10 reduces the taxable amounts to ₹576 and ₹198. At 5% and 12% GST respectively, the tax is ₹52.56 and the invoice is ₹826.56. The verifier checks that the account reaches ₹1,558.57 and the three wholesale units remain reserved. Cancelling the sale restores both products and the ₹732.01 balance, preserves the earlier payment receipt and restores the GST audit to its starting state. A second cancellation is rejected.
+
 ### Evidence from the browser
 
 With the January date range applied, the order register returned #1004, #1003 and #1002. In the khata screen, entering 500 against ₹1,232.01 displayed a new balance of ₹732.01.

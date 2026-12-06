@@ -48,6 +48,38 @@ async function verify(app) {
     assert.equal(after.settlements[0].id, payment.settlement.id);
     console.log('History and khata: January order, rejected payment, persisted balance and receipt verified.');
 
+    // One sale crosses all three tickets. Compute the expected figures independently
+    // of checkout: 576 × 5% and 198 × 12% after a ten-percent discount.
+    const catalogue = await products();
+    const rice = catalogue.find(row => row.sku === 'GRN-001');
+    const chilli = catalogue.find(row => row.sku === 'SPC-001');
+    const creditSale = await request('/api/orders', {
+      customerId: customer.id, paymentMode: 'khata', coupon: 'SAVE10',
+      items: [{id: rice.id, qty: 1}, {id: chilli.id, qty: 1}]
+    }, 201);
+    assert.deepEqual(
+      [creditSale.subtotal, creditSale.discount, creditSale.tax, creditSale.total],
+      [860, 86, 52.56, 826.56]
+    );
+    const printed = await request('/orders/' + creditSale.id + '/invoice');
+    assert.match(printed, /₹826\.56/);
+    const saleAudit = await request('/api/reports/gst-reconciliation');
+    const entry = saleAudit.rows.find(row => row.orderId === creditSale.id);
+    assert.deepEqual([entry.invoiceDiscount, entry.invoiceTax, entry.invoiceTotal, entry.matched],
+      [86, 52.56, 826.56, true]);
+    const billed = (await accounts()).customers.find(row => row.id === customer.id);
+    assert.equal(billed.balance, 1558.57);
+    const remaining = (await products()).find(row => row.id === chilli.id);
+    assert.deepEqual([remaining.stock, remaining.reserved, remaining.sellable], [3, 3, 0]);
+    const cancelCreditSale = '/api/orders/' + creditSale.id + '/cancel';
+    for (const expectedStatus of [200, 400]) {
+      await request(cancelCreditSale, {}, expectedStatus);
+      assert.deepEqual(await accounts(), after, 'Cancellation must reverse only the sale and preserve the payment');
+      assert.deepEqual(await products(), catalogue, 'Cancellation must restore both product lines and their holds');
+      assert.deepEqual(await request('/api/reports/gst-reconciliation'), audit);
+    }
+    console.log('Combined sale: mixed GST, coupon, printed invoice, khata debit and inventory reversal verified.');
+
     for (const sku of ['DRY-001', 'SPC-001']) {
       const readProduct = async () => (await products()).find(product => product.sku === sku);
       const initial = await readProduct();
