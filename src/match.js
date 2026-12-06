@@ -19,6 +19,7 @@ const Tillmatch = (() => {
   }
 
   function unique(rows, label) {
+    if (rows.length > 500) throw Error('Split the shift into batches of at most 500 ' + label + ' records.');
     const seen = new Set();
     for (const row of rows) {
       if (seen.has(row.id)) throw Error('Repeated ' + label + ' ID: ' + row.id);
@@ -94,6 +95,7 @@ const Tillmatch = (() => {
     const byId = new Map(credits.map(row => [row.id, row]));
     const used = new Set();
     const rows = ledger.map(row => ({...row, status: 'missing', receipt: null, candidates: [], reason: 'No available credit for this date and amount.'}));
+    const ledgerById = new Map(rows.map(row => [row.id, row]));
     function pair(row, credit, status, reason) {
       row.status = status;
       row.reason = reason;
@@ -111,7 +113,7 @@ const Tillmatch = (() => {
       }
     }
     for (const [id, receipt] of decisions) {
-      const row = rows.find(entry => entry.id === id);
+      const row = ledgerById.get(id);
       const credit = byId.get(receipt);
       if (row?.status !== 'missing' || !credit || credit.ref || used.has(receipt) || key(row) !== key(credit)) {
         throw Error('Review decision cannot pair ' + id + ' with ' + receipt + '.');
@@ -137,7 +139,14 @@ const Tillmatch = (() => {
       if (!Number.isSafeInteger(value)) throw Error('This batch exceeds the supported total.');
       return value;
     }
-    const unpaired = credits.filter(row => !used.has(row.id));
+    const unpaired = credits.filter(row => !used.has(row.id)).map(credit => {
+      let reason = 'No open ledger entry has this date and amount.';
+      if (credit.ref) reason = ledgerById.has(credit.ref)
+        ? 'Referenced ledger entry has conflicting bank evidence.'
+        : 'Referenced ledger ID is absent from the eligible entries.';
+      else if (ledgerGroups.has(key(credit))) reason = 'Awaiting receipt confirmation against the ledger.';
+      return {...credit, reason};
+    });
     return {rows, unpaired, expected: sum(ledger), received: sum(credits), matched: sum(rows.filter(row => row.receipt !== null))};
   }
   return {paise, readLedger, readCredits, reconcile};

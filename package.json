@@ -1,0 +1,16 @@
+{
+  "name": "tillmatch",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build.cjs",
+    "test:browser": "node scripts/browser-check.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

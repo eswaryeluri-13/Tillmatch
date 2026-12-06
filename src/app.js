@@ -21,10 +21,15 @@ function details(row) {
   panel.replaceChildren(part('p','Record detail','eyebrow'));
   if (!row) { panel.append(part('h2','No record selected')); return; }
   const isBank = filter === 'bank';
-  panel.append(part('h2',row.id), part('p', isBank ? (row.ref ? 'This credit names ' + row.ref + '. Check its ledger reference, date and amount.' : 'This credit has no confirmed ledger entry.') : row.reason));
+  panel.append(part('h2',row.id), part('p',row.reason));
   const dl = part('dl');
   for (const [key, value] of [['Source', isBank ? 'Bank credit' : row.type],['Date',row.date],['Amount',money(row.amount)]]) dl.append(part('dt',key),part('dd',value));
   panel.append(dl);
+  if (isBank && row.ref) panel.append(part('p','Ledger reference · ' + row.ref));
+  if (row.status === 'ambiguous') {
+    const peers = result.rows.filter(other => other !== row && other.status === 'ambiguous' && other.date === row.date && other.amount === row.amount);
+    if (peers.length) panel.append(part('p','Also eligible for this credit: ' + peers.map(other => other.id).join(', ')));
+  }
   const related = row.receipt ? [row.receipt] : (row.candidates ?? []);
   if (related.length) {
     panel.append(part('h3', related.length === 1 ? 'Bank receipt' : 'Bank receipts'));
