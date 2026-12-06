@@ -5,7 +5,9 @@ const {chromium} = require('playwright-core');
 const target = process.argv[2] || pathToFileURL(path.resolve(__dirname, '../release/workshop/index.html')).href;
 
 async function run() {
-  const browser = await chromium.launch({channel: 'chrome', headless: true});
+  const executablePath = process.env.CHROME_PATH || (process.platform === 'win32'
+    ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
+  const browser = await chromium.launch({executablePath, headless: true});
   try {
     const page = await browser.newPage({viewport: {width: 1200, height: 860}});
     const errors = [];
@@ -24,7 +26,10 @@ async function run() {
     assert.match(await popup.locator('tr.grand').innerText(), /2194\.50/);
     await popup.close();
 
-    const nav = name => page.getByRole('link', {name, exact: true}).click();
+    async function nav(name) {
+      await page.getByRole('link', {name, exact: true}).click();
+      await page.getByRole('heading', {name, exact: true}).waitFor();
+    }
     await nav('History & khata');
     await page.getByLabel('From', {exact: true}).fill('2022-01-01');
     await page.getByLabel('To', {exact: true}).fill('2022-01-31');
@@ -73,4 +78,11 @@ async function run() {
     console.log('Passed all three ticket links, original printed invoice, filters, payment, stock guard, credit sale, cancellation, mobile layout and isolated sessions.');
   } finally { await browser.close(); }
 }
-run().catch(error => { console.error(error); process.exitCode = 1; });
+run().catch(error => {
+  console.error(error);
+  if (process.env.GITHUB_ACTIONS) {
+    const detail = String(error.stack).replaceAll('%', '%25').replaceAll('\n', '%0A').replaceAll('\r', '%0D');
+    console.log('::error title=Workshop browser verification::' + detail);
+  }
+  process.exitCode = 1;
+});
