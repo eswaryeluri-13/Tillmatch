@@ -1,0 +1,313 @@
+--- a/lib/invoice.js
++++ b/lib/invoice.js
+@@ -1,4 +1,5 @@
+ var config = require('../config');
++var pricing = require('./pricing');
+ 
+ function esc(s) {
+   return String(s == null ? '' : s)
+@@ -13,46 +14,29 @@
+ 
+ // added for the accountant, 2021-11 (Neha)
+ exports.computeInvoiceFigures = function (order) {
+-  var sub = 0;
+-  var tax = 0;
+-  var lineRows = [];
+-
+-  (order.items || []).forEach(function (it) {
+-    var line = it.price * it.qty;
+-    var rate = it.gstRate ? (it.gstRate / 100) : config.tax.defaultRate;
+-    var lineTax = line * rate;
+-    sub += line;
+-    tax += lineTax;
+-
+-    lineRows.push({
+-      name: it.name,
+-      sku: it.sku || '-',
+-      hsn: it.hsn || '-',
+-      qty: it.qty,
+-      price: it.price,
+-      gstPercent: Math.round(rate * 100),
+-      line: round2(line),
+-      lineTax: round2(lineTax)
+-    });
++  var items = order.items || [];
++  var totals = pricing.computeTotals(items, order.coupon);
++  var rows = totals.lines.map(function (line, index) {
++    var item = items[index];
++    return {
++      name: item.name,
++      sku: item.sku || '-',
++      hsn: line.hsn || '-',
++      qty: item.qty,
++      price: Number(item.price),
++      gstPercent: line.gstPercent,
++      line: line.gross,
++      lineTax: line.tax
++    };
+   });
+-
+-  var disc = 0;
+-  var c = config.coupons[order.coupon];
+-  if (c) {
+-    if (c.type === 'percent') disc = (sub + tax) * c.value / 100;
+-    else disc = c.value;
+-  }
+-
+-  var total = sub + tax - disc;
+-
+   return {
+-    subtotal: round2(sub),
+-    discount: round2(disc),
+-    tax: round2(tax),
+-    cgst: round2(tax / 2),
+-    sgst: round2(tax - round2(tax / 2)),
+-    total: round2(total),
+-    rows: lineRows
++    subtotal: totals.subtotal,
++    discount: totals.discount,
++    tax: totals.tax,
++    cgst: totals.cgst,
++    sgst: totals.sgst,
++    total: totals.total,
++    rows: rows
+   };
+ };
+ 
+--- /dev/null
++++ b/test/invoice.test.js
+@@ -0,0 +1,24 @@
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const invoice = require('../lib/invoice');
++const pricing = require('../lib/pricing');
++
++const cases = [
++  ['mixed slabs', [[140, 2, '0902'], [165, 2, '0713']], '', 676.90],
++  ['coupon before tax', [[640, 1, '1006'], [190, 2, '1512']], 'SAVE10', 963.90],
++  ['discount cap', [[1120, 2, '1508']], 'SAVE10', 2194.50],
++  ['all 18 percent', [[500, 1, '0902']], '', 590]
++];
++for (const [name, basket, coupon, billed] of cases) {
++  test(name, () => {
++    const items = basket.map(([price, qty, hsn]) => ({price, qty, hsn, name: 'Sample', sku: 'A'}));
++    const calc = invoice.computeInvoiceFigures({items, coupon});
++    const checkout = pricing.computeTotals(items, coupon);
++    assert.equal(checkout.total, billed);
++    assert.equal(calc.total, billed);
++    for (const field of ['subtotal', 'discount', 'tax', 'cgst', 'sgst']) {
++      assert.equal(calc[field], checkout[field]);
++    }
++    assert.deepEqual(calc.rows.map(row => row.lineTax), checkout.lines.map(line => line.tax));
++  });
++}
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,5 @@
++# ShopLedger workshop
++Use Node 22+ and CommonJS. Start with npm start. Run node --test from this folder.
++The browser calls Express routes. Checkout resolves items from the product catalog, prices them, checks inventory, records the order and writes through lib/store.js.
++The invoice ticket changes lib/invoice.js and in-memory tests. Pricing, coupons and tax supply the checkout contract.
++Keep stored data intact. Build order objects directly in tests. Preserve genuine discrepancies in historical records.
+--- /dev/null
++++ b/docs/architecture.svg
+@@ -0,0 +1,15 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="940" height="445" viewBox="0 0 940 445" role="img" aria-labelledby="t d">
++<title id="t">ShopLedger checkout and printable invoice</title><desc id="d">The browser submits an order to the orders route, which prices its items and saves through the store. The invoice view prices the saved items with the same module.</desc>
++<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#43645a"/></marker></defs>
++<style>text{font:15px system-ui,sans-serif;fill:#173b33}.head{font-size:25px;font-weight:bold}.small{font-size:13px}rect{fill:#f2f6ef;stroke:#a8bbaf;rx:8}.ticket{fill:#d6efdc;stroke:#197255;stroke-width:2}path.w{fill:none;stroke:#43645a;stroke-width:2;marker-end:url(#arrow)}</style>
++<rect width="940" height="445" style="fill:white"/><text class="head" x="26" y="38">ShopLedger · checkout and invoice</text>
++<rect x="25" y="86" width="175" height="65"/><text x="38" y="115">1 · Browser POS</text><text class="small" x="38" y="136">public/js/app.js</text>
++<rect x="257" y="86" width="192" height="65"/><text x="270" y="115">2 · Resolve order</text><text class="small" x="270" y="136">routes/orders.js</text>
++<rect x="545" y="86" width="158" height="65"/><text x="557" y="115">3 · Price items</text><text class="small" x="557" y="136">lib/pricing.js</text>
++<rect x="739" y="75" width="183" height="89"/><text x="749" y="104">Coupon and tax rules</text><text class="small" x="749" y="126">lib/coupons.js · lib/tax.js</text><text class="small" x="749" y="148">config.js</text>
++<rect x="257" y="207" width="192" height="78"/><text x="270" y="234">4 · Record sale</text><text class="small" x="270" y="255">lib/orders.js · lib/inventory.js</text><text class="small" x="270" y="274">lib/ledger.js for khata</text>
++<rect x="25" y="207" width="175" height="78"/><text x="38" y="236">5 · Persist</text><text class="small" x="38" y="259">lib/store.js → data/db.json</text>
++<rect x="25" y="339" width="205" height="66"/><text x="38" y="366">6 · Load saved order</text><text class="small" x="38" y="389">server.js · /orders/:id/invoice</text>
++<rect class="ticket" x="367" y="339" width="261" height="66"/><text x="382" y="366">7 · Format printable invoice</text><text class="small" x="382" y="389">lib/invoice.js · selected ticket</text>
++<path class="w" d="M200 118H255"/><path class="w" d="M449 118H543"/><path class="w" d="M703 118H737"/><path class="w" d="M354 151V205"/><path class="w" d="M257 243H202"/><path class="w" d="M112 285V337"/><path class="w" d="M230 372H365"/><path class="w" d="M600 339V153"/>
++<text class="small" x="612" y="240">Reuse checkout breakdown</text></svg>
+--- /dev/null
++++ b/docs/TICKET.md
+@@ -0,0 +1,16 @@
++# Invoice and GST mismatch
++Order 1002 billed ₹963.90. The original print view asked the customer for ₹1,083.24. The renderer applied a default rate to HSN-coded items and recomputed discounts on the tax-inclusive subtotal. Its separate discount calculation also missed the configured cap.
++The renderer now obtains line tax, GST rate, split tax, discount and total from checkout's pricing function. Each printable row retains its original quantity, unit price, gross amount and SKU. The reconciliation view still compares the result with the stored amount.
++## Run
++Use Node 22 or newer. Install with `npm install --no-package-lock`, run `node --test`, and start with `npm start`. Open `http://localhost:3000/orders/1002/invoice` and the GST audit tab on the home page. The existing template's npm test script is a placeholder. `node --test` is the workshop command.
++## Checkpoint evidence
++Four in-memory characterization cases passed on the original renderer. Changing the expected answers to the billed amounts produced three failing cases and one passing control. After sharing the calculator, all four passed.
++
++| Fixture | Original invoice | Checkout and corrected invoice |
++|---|---:|---:|
++| Mixed slabs | ₹719.80 | ₹676.90 |
++| SAVE10 before tax | ₹1,083.24 | ₹963.90 |
++| ₹150 discount cap | ₹2,378.88 | ₹2,194.50 |
++| 18% control | ₹590.00 | ₹590.00 |
++
++The workshop database yielded seven mismatches before and zero afterward across eight records. The database SHA-256 was `5eb8a81a552ca87e4d0a1a5c78ae0312af93e45cb70f490470a761460c141b09` before and after. Historical rate changes could still produce genuine differences because the original schema does not retain a versioned tax schedule.
+--- a/lib/inventory.js
++++ b/lib/inventory.js
+@@ -20,13 +20,17 @@
+ 
+ // returns {ok: true} or {ok: false, msg: '...'}
+ exports.check = function (products, items) {
++  var requested = new Map();
+   for (var i = 0; i < items.length; i++) {
+     var p = find(products, items[i].id);
+     if (!p) return { ok: false, msg: 'Unknown product ' + items[i].id };
+ 
+     var sellable = getSellableStock(p);
+-    // Keep safety buffer so wholesale reservations don't underflow
+-    if (items[i].qty >= sellable) {
++    var qty = Number(items[i].qty);
++    if (!Number.isSafeInteger(qty) || qty <= 0) return { ok: false, msg: 'Quantity must be a positive whole number' };
++    var total = (requested.get(p.id) || 0) + qty;
++    requested.set(p.id, total);
++    if (total > sellable) {
+       return {
+         ok: false,
+         msg: p.name + ' is out of stock (' + sellable + ' sellable available)'
+@@ -46,12 +50,12 @@
+   }
+ };
+ 
+-// Releases held units back to inventory
++// Reverse the physical deduction and preserve the wholesale hold.
+ exports.release = function (products, items) {
+   for (var i = 0; i < items.length; i++) {
+-    var p = find(products, items[i].productId);
++    var p = find(products, items[i].id ?? items[i].productId);
+     if (!p) continue;
+-    p.reserved = Math.max(0, (p.reserved || 0) - Number(items[i].qty));
++    p.stock = Number(p.stock || 0) + Number(items[i].qty);
+   }
+ };
+ 
+--- a/lib/orders.js
++++ b/lib/orders.js
+@@ -89,6 +89,6 @@
+ 
+   // newest first
+   return list.sort(function (a, b) {
+-    return a.date < b.date ? 1 : -1;
++    return dates.normalizeDateKey(b.date).localeCompare(dates.normalizeDateKey(a.date)) || Number(b.id) - Number(a.id);
+   });
+ };
+--- a/lib/dates.js
++++ b/lib/dates.js
+@@ -14,22 +14,17 @@
+ exports.normalizeDateKey = function (str) {
+   if (!str) return '';
+   var s = String(str).trim();
+-  if (s.indexOf('-') !== -1) {
+-    // HTML5 input[type="date"] sends YYYY-MM-DD; convert to DD/MM/YYYY to match db.json
+-    var p = s.split('-');
+-    if (p.length === 3) {
+-      return p[2] + '/' + p[1] + '/' + p[0];
+-    }
+-  }
++  var dayFirst = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
++  if (dayFirst) return dayFirst[3] + '-' + pad2(dayFirst[2]) + '-' + pad2(dayFirst[1]);
+   return s;
+ };
+ 
+ exports.getFiscalYear = function (dateStr) {
+   var s = exports.normalizeDateKey(dateStr);
+-  var parts = s.split('/');
++  var parts = s.split('-');
+   if (parts.length !== 3) return 'FY21-22';
+   var month = parseInt(parts[1], 10);
+-  var year = parseInt(parts[2], 10);
++  var year = parseInt(parts[0], 10);
+   if (month >= 4) {
+     return 'FY' + String(year).slice(-2) + '-' + String(year + 1).slice(-2);
+   }
+--- a/lib/ledger.js
++++ b/lib/ledger.js
+@@ -63,12 +63,15 @@
+   var c = findCustomer(db, customerId);
+   if (!c) return { ok: false, error: 'Customer not found' };
+ 
+-  if (!amount || amount <= 0) {
++  var value = Number(amount);
++  if ((typeof amount !== 'number' && typeof amount !== 'string') ||
++      !Number.isFinite(value) || value <= 0 || round2(value) !== value ||
++      !Number.isSafeInteger(Math.round(value * 100))) {
+     return { ok: false, error: 'Settlement amount must be greater than zero' };
+   }
+ 
+   // Update customer ledger totals
+-  c.totalSettled = c.totalSettled + amount;
++  c.totalSettled = round2(Number(c.totalSettled || 0) + value);
+   c.balance = round2((c.openingBalance || 0) + (c.totalBilled || 0) - c.totalSettled);
+ 
+   var entry = {
+@@ -76,7 +79,7 @@
+     customerId: c.id,
+     customerName: c.name,
+     date: dates.today(),
+-    amount: Number(amount),
++    amount: value,
+     mode: mode || 'upi',
+     note: note || 'Khata settlement'
+   };
+--- /dev/null
++++ b/test/inventory.test.js
+@@ -0,0 +1,22 @@
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const inventory = require('../lib/inventory');
++const orders = require('../lib/orders');
++
++test('last sellable unit can be sold while reserved stock stays unavailable', () => {
++  for (const product of [{id:1,stock:1,reserved:0},{id:1,stock:4,reserved:3}]) {
++    for (const [qty,want] of [[1,true],[2,false],[0,false]]) {
++      assert.equal(inventory.check([product],[{id:1,qty}]).ok,want);
++    }
++    assert.equal(inventory.check([product],[{id:1,qty:1},{id:1,qty:1}]).ok,false);
++  }
++});
++test('cancelling a sale restores physical stock exactly once and preserves the hold', () => {
++  const items = [{id:1,qty:1}];
++  const db = {products:[{id:1,stock:4,reserved:3}],orders:[{id:7,status:'pending',items}]};
++  inventory.reserve(db.products,items);
++  assert.equal(db.products[0].stock,3);
++  assert.equal(orders.cancel(db,7).ok,true);
++  assert.equal(orders.cancel(db,7).ok,false);
++  assert.deepEqual(db.products,[{id:1,stock:4,reserved:3}]);
++});
+--- /dev/null
++++ b/test/orders-ledger.test.js
+@@ -0,0 +1,31 @@
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const orders = require('../lib/orders');
++const dates = require('../lib/dates');
++const ledger = require('../lib/ledger');
++
++test('order history crosses month and year boundaries in both date formats', () => {
++  const db = {orders:['28/12/2021','30/01/2022','15/03/2022'].map((date,id)=>({id,date}))};
++  assert.deepEqual(orders.list(db,{}).map(o=>o.id),[2,1,0]);
++  assert.deepEqual(orders.list(db,{from:'2022-01-30',to:'2022-03-15'}).map(o=>o.id),[2,1]);
++  assert.equal(dates.normalizeDateKey('28/12/2021'),dates.normalizeDateKey('2021-12-28'));
++  assert.equal(dates.getFiscalYear('2022-03-15'),'FY21-22');
++  assert.equal(dates.getFiscalYear('01/04/2022'),'FY22-23');
++});
++test('numeric and text payments update balance and receipt consistently', () => {
++  for (const amount of [500,'500']) {
++    const db = {customers:[{id:1,totalBilled:2432.01,totalSettled:1200}],nextSettlementId:1};
++    const res = ledger.recordSettlement(db,1,amount);
++    assert.equal(res.customer.balance,732.01);
++    assert.equal(res.customer.totalSettled,1700);
++    assert.equal(res.settlement.amount,500);
++  }
++});
++test('invalid settlements preserve ledger and receipt sequence', () => {
++  for (const amount of [0,-10,'abc',Infinity,true,null,[],0.001]) {
++    const db = {customers:[{id:1,totalSettled:0}],nextSettlementId:5};
++    const before = structuredClone(db);
++    assert.equal(ledger.recordSettlement(db,1,amount).ok,false);
++    assert.deepEqual(db,before);
++  }
++});
