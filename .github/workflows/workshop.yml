@@ -1,0 +1,45 @@
+name: Verify three ShopLedger tickets
+on:
+  push:
+    paths:
+      - 'docs/workshop/**'
+      - '.github/workflows/workshop.yml'
+  pull_request:
+    paths:
+      - 'docs/workshop/**'
+      - '.github/workflows/workshop.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  workshop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out the same starter revision as the workshop ZIP
+        uses: actions/checkout@v4
+        with:
+          repository: JayanGupta/ShopLedger
+          ref: 68c85a9e1cb97c470b4bfd9d1a3f99488cec8639
+          path: starter
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply the combined patch and run acceptance tests
+        working-directory: starter
+        run: |
+          git apply --check ../docs/workshop/all-three-tickets.patch
+          git apply ../docs/workshop/all-three-tickets.patch
+          node --test
+      - name: Test invoices, payments and inventory through Express
+        working-directory: starter
+        run: |
+          npm install --ignore-scripts --no-package-lock --no-audit --no-fund
+          node ../docs/workshop/verify-routes.cjs .
+          git diff --exit-code -- data/db.json
+          test ! -e package-lock.json

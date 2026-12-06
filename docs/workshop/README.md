@@ -12,6 +12,8 @@ The five additional regression cases failed before the two remaining fixes. All 
 
 ## Verify all three tickets
 
+The [workshop CI job](../../.github/workflows/workshop.yml) checks out the [commit recorded in the supplied ZIP](https://github.com/JayanGupta/ShopLedger/commit/68c85a9e1cb97c470b4bfd9d1a3f99488cec8639). It applies the combined patch, executes the nine acceptance tests and runs the HTTP verifier against a disposable database. [View individual runs and logs](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/workshop.yml).
+
 The same nine acceptance tests produced **one pass and eight failures** on the original ZIP and **nine passes** on the patched ZIP. The original passing case was the all-18% invoice without a coupon. The database checksum matched across the original ZIP, the patched starter and the participant's workspace. The starter contained no lockfile.
 
 For a second check, install the starter dependencies in the **patched extraction** with `npm install --no-package-lock`. Download [verify-routes.cjs](verify-routes.cjs) and run the following from any directory.

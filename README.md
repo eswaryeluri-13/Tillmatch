@@ -39,4 +39,4 @@ npm run test:browser
 Set `CHROME_PATH` if Chrome is installed outside the standard Windows or Linux path. The [build script](scripts/build.cjs) embeds the matching engine, interface and synthetic examples into the release. CI rebuilds, checks for drift, and tests the resulting file with the network disabled. Passing version tags publish an HTML asset.
 
 ## Project boundary
-Tillmatch is a new companion application. Its input adapter follows the workshop's public ShopLedger schema. The original template and its database are separate. The [workshop addendum](docs/workshop/README.md) contains a tested invoice correction for participants who have that starter.
+Tillmatch is a new companion application. Its input adapter follows the workshop's public ShopLedger schema. The [workshop addendum](docs/workshop/README.md) contains all three ShopLedger fixes, screenshots and a combined patch. The [workshop CI runs](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/workshop.yml) apply the patch to the original starter revision and test its invoice, order history, customer payments and stock handling.
