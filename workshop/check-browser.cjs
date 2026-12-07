@@ -70,6 +70,9 @@ async function run() {
     for (const view of ['invoice', 'khata', 'stock']) {
       await mobile.goto(target + '#' + view);
       await mobile.locator('#' + view + '-title').waitFor();
+      assert.equal(await mobile.locator('header').evaluate(el => el.getBoundingClientRect().top), 0,
+        view + ' must open with the ShopLedger header at the top');
+      assert.equal(await mobile.locator('nav [aria-current="page"]').getAttribute('href'), '#' + view);
       assert(await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), view + ' must fit a phone');
     }
     await mobile.getByRole('link', {name: 'History & khata', exact: true}).click();

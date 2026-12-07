@@ -13,7 +13,10 @@ async function verify() {
     const page = await browser.newPage({viewport:{width:1280,height:820},offline:true});
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
-    await page.goto(pathToFileURL(path.join(root,'release/Tillmatch.html')).href);
+    await page.goto(pathToFileURL(path.join(root,'release/Tillmatch.html')).href + '#main');
+    const workshop = page.getByRole('link', {name: 'ShopLedger workshop'});
+    assert.equal(await workshop.getAttribute('href'), 'https://eswaryeluri-13.github.io/Tillmatch/workshop/#invoice');
+    assert.equal(await page.locator('header').evaluate(el => el.getBoundingClientRect().top), 0);
     assert.equal(await page.locator('#matched').innerText(),'₹2,890.00');
     const screenshot = process.env.TILLMATCH_SCREENSHOT;
     if (screenshot) await page.screenshot({path:screenshot,fullPage:true});

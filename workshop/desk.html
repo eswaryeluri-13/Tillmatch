@@ -4,17 +4,17 @@
 <style>/* WORKSHOP_CSS */</style></head><body>
 <a class="skip" href="#desk">Skip to desk</a>
 <header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true">S</span>ShopLedger</div>
-<a href="https://github.com/eswaryeluri-13/Tillmatch/blob/main/docs/workshop/README.md">Ticket evidence ↗</a></div></header>
+<div class="site-links"><a href="https://eswaryeluri-13.github.io/Tillmatch/#main">Tillmatch</a><a href="https://github.com/eswaryeluri-13/Tillmatch/blob/main/docs/workshop/README.md">Ticket evidence ↗</a></div></div></header>
 <div class="wrap"><nav aria-label="Workshop tickets">
 <a href="#invoice" data-link="invoice">Invoice &amp; GST</a><a href="#khata" data-link="khata">History &amp; khata</a><a href="#stock" data-link="stock">Stock &amp; cancellation</a>
 </nav><main id="desk" tabindex="-1">
-<section id="invoice" aria-labelledby="invoice-title">
+<section data-view="invoice" aria-labelledby="invoice-title">
 <h1 id="invoice-title">Invoice &amp; GST</h1><p class="intro">Compare the printed invoice with the amount charged at checkout.</p>
 <div class="surface"><div class="toolbar"><div><label for="invoice-order">Sample invoice</label><select id="invoice-order"></select></div><button type="button" id="print">Open printable invoice ↗</button></div>
 <div class="metrics"><div><span>Checkout billed</span><strong id="billed"></strong></div><div><span>Invoice total</span><strong id="invoice-total"></strong></div><div><span>Difference</span><strong id="difference"></strong></div></div>
 <div class="scroll"><table><caption>GST by line item</caption><thead><tr><th>Item</th><th>Qty</th><th>GST rate</th><th>GST amount</th></tr></thead><tbody id="invoice-lines"></tbody></table></div>
 <p class="note" id="tax-note"></p></div></section>
-<section id="khata" aria-labelledby="khata-title" hidden>
+<section data-view="khata" aria-labelledby="khata-title" hidden>
 <h1 id="khata-title">History &amp; khata</h1><p class="intro">Filter the order register and record a payment against the sample account.</p>
 <div class="columns"><div class="surface"><h2>Order register</h2><form id="filter" class="controls"><label>From<input id="from" type="date"></label><label>To<input id="to" type="date"></label><button>Apply dates</button><button type="button" class="quiet" id="clear">Clear</button></form>
 <p class="note" id="filter-status" role="status"></p>
@@ -22,7 +22,7 @@
 <div class="surface"><h2>Customer account</h2><div class="metric"><span>Balance due</span><strong id="balance"></strong></div>
 <form id="payment"><label for="amount">Payment amount (₹)</label><input type="number" step=".01" min=".01" id="amount" value="500" required><button>Record payment</button></form>
 <p class="note" id="receipt" role="status"></p></div></div></section>
-<section id="stock" aria-labelledby="stock-title" hidden><h1 id="stock-title">Stock &amp; cancellation</h1><p class="intro">Sell the final available unit, then cancel the order to return it to stock.</p>
+<section data-view="stock" aria-labelledby="stock-title" hidden><h1 id="stock-title">Stock &amp; cancellation</h1><p class="intro">Sell the final available unit, then cancel the order to return it to stock.</p>
 <div class="columns"><div class="surface"><h2>Stock counter</h2><div class="toolbar"><div><label for="sku">Product</label><select id="sku"><option value="3">Chilli powder · SPC-001</option><option value="4">Cow ghee · DRY-001</option><option value="1">Basmati rice · GRN-001</option><option value="2">Sunflower oil · OIL-001</option></select></div></div>
 <div class="metrics"><div><span>Physical</span><strong id="physical"></strong></div><div><span>Reserved</span><strong id="reserved"></strong></div><div><span>Sellable</span><strong id="sellable"></strong></div></div>
 <form id="sale" class="controls"><div><label for="checkout">Checkout</label><select id="checkout"><option value="cash">Single product · cash</option><option value="khata">Add rice + SAVE10 · khata</option></select></div><label>Quantity<input id="quantity" type="number" min="1" step="1" value="1" required></label><button>Place order</button></form>

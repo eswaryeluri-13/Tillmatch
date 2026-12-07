@@ -55,13 +55,14 @@ function renderStock() {
 function showDesk() {
   const target = location.hash.slice(1);
   const view = ['invoice', 'khata', 'stock'].includes(target) ? target : 'invoice';
-  for (const section of document.querySelectorAll('main section')) section.hidden = section.id !== view;
+  for (const section of document.querySelectorAll('main section')) section.hidden = section.dataset.view !== view;
   for (const link of document.querySelectorAll('[data-link]')) {
     if (link.dataset.link === view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   ({invoice: renderInvoice, khata: renderAccount, stock: renderStock})[view]();
   document.title = byId(view + '-title').textContent + ' · ShopLedger';
+  window.scrollTo(0, 0);
 }
 byId('invoice-order').onchange = renderInvoice;
 byId('print').onclick = () => {
