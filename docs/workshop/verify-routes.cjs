@@ -6,7 +6,41 @@ const path = require('node:path');
 const {spawnSync} = require('node:child_process');
 const {once} = require('node:events');
 
-async function verify(app) {
+async function verifyOriginal(request) {
+  const audit = await request('/api/reports/gst-reconciliation');
+  assert.equal(audit.totalChecked, 8);
+  assert.equal(audit.mismatchCount, 7);
+  const invoice = audit.rows.find(row => row.orderId === 1002);
+  assert.deepEqual([invoice.ledgerTotal, invoice.invoiceTotal, invoice.invoiceTax], [963.90, 1083.24, 183.60]);
+  console.log('Original invoice: seven mismatches, #1002 printed 1083.24 against 963.90 billed.');
+
+  const history = await request('/api/orders');
+  assert.equal(history[0].id, 1004);
+  const january = await request('/api/orders?from=2022-01-01&to=2022-01-31');
+  assert.ok(january.some(row => row.id === 1001), 'December leaked into January');
+  const accounts = await request('/api/customers');
+  const customer = accounts.customers.find(row => row.balance === 1232.01 && row.totalSettled === 1200);
+  const payment = await request('/api/customers/' + customer.id + '/settle', {amount: '500'}, 201);
+  assert.deepEqual([payment.customer.totalSettled, payment.customer.balance], ['1200500', -1198067.99]);
+  console.log('Original history: January included #1001, string payment produced -1198067.99.');
+
+  const products = await request('/api/products');
+  for (const sku of ['DRY-001', 'SPC-001']) {
+    const product = products.find(row => row.sku === sku);
+    assert.equal(product.sellable, 1);
+    const response = await request('/api/orders', {items: [{id: product.id, qty: 1}]}, 409);
+    assert.match(response.error, /out of stock/);
+  }
+  const order = await request('/api/orders/1007');
+  assert.equal(order.status, 'pending');
+  assert.ok(order.items.some(line => line.qty > 0));
+  const cancelled = await request('/api/orders/1007/cancel', {});
+  assert.equal(cancelled.status, 'cancelled');
+  assert.deepEqual(await request('/api/products'), products);
+  console.log('Original inventory: last-unit checkouts rejected, #1007 cancellation restored zero units.');
+}
+
+async function verify(app, checkBaseline) {
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = 'http://127.0.0.1:' + server.address().port;
@@ -20,6 +54,7 @@ async function verify(app) {
   }
   const products = () => request('/api/products');
   try {
+    if (checkBaseline) return await verifyOriginal(request);
     const audit = await request('/api/reports/gst-reconciliation');
     assert.equal(audit.totalChecked, 8);
     assert.equal(audit.mismatchCount, 0);
@@ -118,7 +153,7 @@ async function verify(app) {
   }
 }
 
-function runCopy(source) {
+function runCopy(source, original) {
   const dependencies = path.join(source, 'node_modules');
   if (!fs.existsSync(path.join(dependencies, 'express'))) throw Error('Install the workshop dependencies in the supplied starter first.');
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'shopledger-route-test-'));
@@ -126,7 +161,7 @@ function runCopy(source) {
     for (const name of ['config.js', 'server.js', 'routes', 'lib', 'data']) {
       fs.cpSync(path.join(source, name), path.join(temp, name), {recursive: true});
     }
-    const result = spawnSync(process.execPath, [__filename, '--verify-copy'], {
+    const result = spawnSync(process.execPath, [__filename, '--verify-copy', original ? 'original' : 'fixed'], {
       cwd: temp, env: {...process.env, NODE_PATH: dependencies}, stdio: 'inherit', timeout: 45000
     });
     if (result.error) throw result.error;
@@ -138,10 +173,13 @@ function runCopy(source) {
 
 if (process.argv[2] === '--verify-copy' &&
     path.dirname(process.cwd()) === os.tmpdir() && path.basename(process.cwd()).startsWith('shopledger-route-test-')) {
-  verify(require(path.join(process.cwd(), 'server.js'))).catch(error => {console.error(error); process.exitCode = 1;});
+  verify(require(path.join(process.cwd(), 'server.js')), process.argv[3] === 'original')
+    .catch(error => {console.error(error); process.exitCode = 1;});
+} else if (process.argv[2] === '--original' && process.argv.length === 4) {
+  runCopy(path.resolve(process.argv[3]), true);
 } else if (process.argv.length === 3 && process.argv[2] !== '--verify-copy') {
   runCopy(path.resolve(process.argv[2]));
 } else {
-  console.error('Usage: node verify-routes.cjs /path/to/patched-starter');
+  console.error('Usage: node verify-routes.cjs [--original] /path/to/starter');
   process.exitCode = 1;
 }

@@ -146,7 +146,7 @@
 +5. Make the smallest change that satisfies the ticket and rerun all three suites.
 --- /dev/null
 +++ b/docs/architecture.svg
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,74 @@
 +<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" role="img" aria-labelledby="title desc">
 +<title id="title">ShopLedger checkout and three workshop tickets</title>
 +<desc id="desc">The browser talks to Express routers. Checkout checks stock, prices the sale, updates the order and writes the database. The three colored cards map each ticket to its route and modules.</desc>
@@ -187,6 +187,12 @@
 +<text x="918" y="370" class="small">stock, add order, audit and save.</text>
 +<path d="M295 338h24" fill="none" stroke="#465967" stroke-width="2" marker-end="url(#arrow)"/><path d="M586 338h24" fill="none" stroke="#465967" stroke-width="2" marker-end="url(#arrow)"/><path d="M877 338h24" fill="none" stroke="#465967" stroke-width="2" marker-end="url(#arrow)"/>
 +<text x="32" y="435" class="heading">Ticket paths</text>
++<rect x="543" y="420" width="16" height="16" fill="#fae9ca" stroke="#b99552"/>
++<text x="566" y="434" class="small">Invoice and GST</text>
++<rect x="732" y="420" width="16" height="16" fill="#dceefb" stroke="#648fac"/>
++<text x="755" y="434" class="small">History and khata</text>
++<rect x="932" y="420" width="16" height="16" fill="#dcefe3" stroke="#659576"/>
++<text x="955" y="434" class="small">Stock and cancellation</text>
 +<rect x="32" y="453" width="358" height="214" rx="12" fill="#fae9ca" stroke="#c7d3da"/>
 +<text x="46" y="491" class="heading">01   Invoice and GST</text>
 +<text x="46" y="524" class="label">GET /orders/:id/invoice</text>

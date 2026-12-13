@@ -2,12 +2,16 @@ name: Verify three ShopLedger tickets
 on:
   push:
     paths:
+      - 'package.json'
+      - 'package-lock.json'
       - 'docs/workshop/**'
       - 'workshop/**'
       - 'release/workshop/**'
       - '.github/workflows/workshop.yml'
   pull_request:
     paths:
+      - 'package.json'
+      - 'package-lock.json'
       - 'docs/workshop/**'
       - 'workshop/**'
       - 'release/workshop/**'
@@ -36,16 +40,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Pin the original behavior and verify exactly eight expected regression failures
+        working-directory: starter
+        run: |
+          node ../docs/workshop/replay.cjs .
+          npm install --ignore-scripts --no-package-lock --no-audit --no-fund
+          node ../docs/workshop/verify-routes.cjs --original .
+          git diff --exit-code -- data/db.json
+          test ! -e package-lock.json
       - name: Apply the combined patch and run acceptance tests
         working-directory: starter
         run: |
           git apply --check ../docs/workshop/all-three-tickets.patch
           git apply ../docs/workshop/all-three-tickets.patch
+          cmp docs/architecture.svg ../docs/workshop/architecture.svg
           node --test
       - name: Test invoices, payments and inventory through Express
         working-directory: starter
         run: |
-          npm install --ignore-scripts --no-package-lock --no-audit --no-fund
           node ../docs/workshop/verify-routes.cjs .
           git diff --exit-code -- data/db.json
           test ! -e package-lock.json

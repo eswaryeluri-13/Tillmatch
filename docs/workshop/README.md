@@ -1,5 +1,9 @@
 # ShopLedger workshop · Three-ticket evidence
 
+**[Replay all three checkpoints](CHECKPOINTS.md)** · [Architecture](architecture.svg) · [Combined patch](all-three-tickets.patch) · [CI runs](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/workshop.yml)
+
+On 12 December 2026 the original ZIP passed 10 tests that recorded its existing behaviour. The nine desired-behaviour tests then produced eight failures on the original code and nine passes on the corrected code. The replay also reproduced the defects through the original Express endpoints.
+
 | Live desk | Try this |
 |---|---|
 | [Invoice and GST](https://eswaryeluri-13.github.io/Tillmatch/workshop/#invoice) | Open invoice #1002, then select #1004 to inspect the ₹150 discount cap. Open the printable invoice to see the original renderer. |
