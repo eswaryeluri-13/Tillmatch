@@ -38,6 +38,14 @@ These prompts are templates derived from the build. The [evidence pack](EVIDENCE
 
 > Use a fresh extraction of the pinned ShopLedger starter. For each ticket, characterize the existing behavior in its designated test file before applying a fix. Show a failing correctness assertion and a passing control where available. Apply only the scoped library patch, rerun the tests and verify HTTP results on temporary data. Compare the database digest and lockfile state. Label retrospective evidence explicitly. Follow the [replay procedure](workshop/CHECKPOINTS.md).
 
+### Refresh evidence for 2.0
+
+> Read the [release skill](../.agents/skills/verify-tillmatch/SKILL.md) and compare the checked-out release to the public HTML. Use a clean profile, synthetic sample data and the unmodified workshop renderer for the before image. Run [the screenshot capture](../scripts/capture-docs.cjs) and inspect the overview, split selection, Hindi mobile result, invoice, January payment and stock reversal. Verify image links and identify any historical material. Preserve the original selector evidence. Do not infer a model setting from a previous session or modify a submitted response.
+
+### Check the two competitions separately
+
+> Compare the [build rubric](https://www.geeksforgeeks.org/build-with-codex-access-code) and [workshop slides](https://codex-workshop-jayan.radiantbuffalo1.chatgpt.site/). Identify required artifacts, optional additions and unresolved eligibility details. Match each ticket to its permitted production files, test suite, HTTP observation and live demo. Report evidence of technical completion separately from evidence of receipt by an organizer.
+
 ### Effort selection for a future run
 
 Use a short read for navigation and wording. Reserve deeper analysis for conflicting evidence, balance conservation or recovery. Once there is a counterexample, encode it as an assertion and rerun the same input. Record the actual model and effort shown at each change, the decision that required it and whether the outcome improved. Mark unavailable settings as unknown.

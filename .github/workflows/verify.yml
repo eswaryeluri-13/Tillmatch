@@ -19,6 +19,7 @@ jobs:
       - run: node scripts/benchmark.cjs
       - run: npm run build
       - run: git diff --exit-code -- release/Tillmatch.html
+      - run: node scripts/check-docs.cjs
       - run: npm run test:browser
       - run: node scripts/check-shell.cjs
   release:

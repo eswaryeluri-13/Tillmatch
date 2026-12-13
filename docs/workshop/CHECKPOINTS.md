@@ -8,6 +8,18 @@ On 12 December 2026, Codex replayed the [workshop checkpoints](https://codex-wor
 | Correct behaviour expected on original modules | 1 pass, 3 fail | 3 fail | 2 fail | **1 pass, 8 fail** |
 | Same expectations on fixed modules | 4 pass | 3 pass | 2 pass | **9 pass** |
 
+## Checkpoint coverage by ticket
+
+A fresh replay on 13 December 2026 confirmed the table above. The [current workshop deck](https://codex-workshop-jayan.radiantbuffalo1.chatgpt.site/) groups the tasks into **Understand & map** and **Test & fix**. The first step uses the [module map and order trace](#understand-and-map), [architecture diagram](architecture.svg) and the ShopLedger instructions included in the [combined patch](all-three-tickets.patch). The second step is reproducible below.
+
+| Ticket | Production changes in the patch | Acceptance file | Current browser result |
+|---|---|---|---|
+| [Invoice and GST](#1--invoice-and-gst) | `lib/invoice.js` | `test/invoice.test.js` | [Zero invoice difference](invoice-desk.png) |
+| [History and khata](#2--order-history-and-khata) | `lib/orders.js` listing, `lib/dates.js`, `lib/ledger.js` | `test/orders-ledger.test.js` | [January results and ₹732.01 due](january-orders.png) |
+| [Inventory](#3--inventory-and-cancellation) | `lib/inventory.js` | `test/inventory.test.js` | [Sale](reserved-after-sale.png) and [cancellation](reserved-after-cancel.png) |
+
+The recheck reproduced the original failures through Express, applied the patch once, passed all nine tests, verified the corrected routes and rebuilt the workshop HTML byte for byte. The database digest and lockfile state matched the recorded values. The [tagged run](https://github.com/eswaryeluri-13/Tillmatch/actions/runs/49071515107) supplies independent logs.
+
 ## Reproduce from the unmodified starter
 
 Use Node 22+, Git and a fresh extraction. From the Tillmatch repository, run the first command with the path to that extraction. The replay needs no installed packages and writes only to its own temporary directory.
@@ -17,6 +29,8 @@ node docs/workshop/replay.cjs /path/to/fresh-shopledger
 ```
 
 [The runner](replay.cjs) copies only the starter libraries and configuration into the scratch directory. It installs the three test sources at `test/invoice.test.js`, `test/orders-ledger.test.js` and `test/inventory.test.js`. Each uses `node:test`, strict assertions and in-memory fixtures. It then switches to the acceptance tests from the [combined patch](all-three-tickets.patch), requires the exact eight named assertion failures and the passing control, applies only library fixes, and requires all nine tests to pass. A syntax or module-loading error fails the replay.
+
+To refresh the [gallery](README.md#current-browser-evidence), first install the locked Tillmatch dependencies, then run `node scripts/capture-docs.cjs /path/to/fresh-shopledger` from Tillmatch before applying any starter patch. The script uses only synthetic invoice items. The original renderer is required for the comparison.
 
 For the HTTP checks, work in a **disposable extraction**. Start with a fresh folder, excluding any existing `node_modules`. These are the same steps used by [continuous verification](../../.github/workflows/workshop.yml).
 

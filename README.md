@@ -4,6 +4,8 @@
 
 [Open Tillmatch](https://eswaryeluri-13.github.io/Tillmatch/#main) · [Download Tillmatch 2.0](https://github.com/eswaryeluri-13/Tillmatch/releases/download/v2.0.0/Tillmatch.html) · [Codex evidence pack](docs/EVIDENCE.md) · [Open the ShopLedger workshop](https://eswaryeluri-13.github.io/Tillmatch/workshop/#invoice)
 
+[![Build and browser checks](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/verify.yml) [![Three ShopLedger tickets](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/workshop.yml/badge.svg?branch=main)](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/workshop.yml) [![Public release](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/public-demo.yml/badge.svg?branch=main)](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/public-demo.yml)
+
 A ₹245 bank credit could belong to either of two sales. A deposit today could repay last month's khata. Tillmatch compares both kinds of ledger entry with the bank statement, shows the competing receipts and keeps uncertain amounts open until someone checks them.
 
 Open the live demo or download **Tillmatch.html** from the release assets and open it in Chrome or Edge. The file runs offline without an account or installation. The built-in shift uses synthetic data. Use **Quick tour** for guidance or **हिन्दी** to switch languages.
@@ -22,6 +24,19 @@ The hosted app caches the interface after a successful initial visit in supporte
 
 In **Match desk**, look for duplicate references on `O-402`, a missing payment on `O-403` and a reversal on `O-404`. Open **Bank activity** to trace the receipts and **Reports** to see outstanding amounts. A complete close requires a nonempty ledger, every entry covered and no unpaired bank movements.
 
+<details>
+<summary>See the ₹900 split and the Hindi mobile dashboard</summary>
+
+The operator selects ₹550 and ₹350 for the same sale. The amount left to assign falls to zero.
+
+![Two credits selected for O-401 with zero remaining](docs/split-review.png)
+
+After confirmation, 20 of 29 entries are reconciled. The Hindi dashboard shows the same shift at 390 px.
+
+<img src="docs/mobile-hi.png" alt="Hindi dashboard after confirming the split, showing ₹33,400 reconciled" width="320">
+
+</details>
+
 ## Keep your work
 
 | Goal | Action |
@@ -32,6 +47,19 @@ In **Match desk**, look for duplicate references on `O-402`, a missing payment o
 | Finish on a shared device | Use **Delete saved shift** to remove the local snapshot. Close the tab and manage any downloaded files separately. |
 
 Review happens locally. Explicit saves use this browser's IndexedDB storage, which can be cleared or unavailable in private browsing. Keep a backup before moving the HTML file or clearing browser data. Treat backups and reports as sensitive because they retain transaction identifiers.
+
+## Architecture and data storage
+
+| Layer | Implementation |
+|---|---|
+| Interface | React 19, TypeScript, custom CSS with Tailwind CSS 4, Radix Dialog, Recharts, Lucide icons and bundled Inter typography |
+| Import and matching | Zod, local CSV parser, ShopLedger JSON adapter and a deterministic JavaScript engine using integer paise |
+| Persistence | React state for the active session. Dexie manages IndexedDB database `tillmatch-local-v2` and the `snapshots` store for explicit saves. |
+| Recovery | Web Crypto computes a SHA-256 ID from normalized records. Restore validates the backup and replays receipt ownership. The fingerprint identifies the batch and provides no encryption. |
+| Delivery | Vite 7 and vite-plugin-singlefile build one offline HTML file. GitHub Pages serves the same HTML with a web manifest, icons and service worker. GitHub Releases hosts the download. |
+| Verification | Node test runner, tsx, Vitest, TypeScript, Playwright Core, axe-core and GitHub Actions |
+
+The [workspace](src/workspace.ts) saves the shift label, normalized ledger and bank rows, decisions and timestamps. These stay in the current browser profile and origin. There is no cloud database, cross-device sync, bank connection, runtime AI call or automatic server backup. Use the portable backup to move a review. The [service worker](release/sw.js) caches the public interface separately from saved shifts.
 
 ## Import files
 
@@ -76,11 +104,14 @@ npm run test:browser -- --all
 node scripts/browser-check.cjs --url https://eswaryeluri-13.github.io/Tillmatch/
 node scripts/check-shell.cjs https://eswaryeluri-13.github.io/Tillmatch/
 node scripts/check-public.cjs
+node scripts/check-docs.cjs
 ```
 
 ## Project boundary
 
 Tillmatch is the original one-month project. Its input adapter follows the public ShopLedger data model. The **ShopLedger workshop** link in Tillmatch opens a separate interactive demonstration of the three workshop tickets.
+
+On desktop, choose **ShopLedger workshop** near the bottom of the sidebar. On a phone, open the top-left menu first. The demo uses synthetic records in memory and resets on refresh. The original Node.js and Express server uses a JSON file and runs in a disposable copy for verification.
 
 | Workshop demo | What to try |
 |---|---|

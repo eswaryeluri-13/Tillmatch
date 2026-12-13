@@ -6,6 +6,23 @@ A kirana shop receives a ₹245 deposit. Two orders match the amount and date. W
 
 **Try one falsifiable claim.** In the bundled shift, apply `UPI-8104` to `O-304`. Export JSON. The row should show `applied = 17900` and `remaining = 100` in paise. Fully reconciled value must stay unchanged. The CSV should show ₹179 applied and ₹1 remaining.
 
+## Review the deployed version
+
+The [build rules](https://www.geeksforgeeks.org/build-with-codex-access-code) and [project form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform) describe the individual one-month project. The [three-ticket workshop](https://codex-workshop-jayan.radiantbuffalo1.chatgpt.site/) has its own prize opportunity. The links below let a reviewer verify each independently.
+
+| Item | Public evidence |
+|---|---|
+| Source, history, project instructions and tests | [Repository](https://github.com/eswaryeluri-13/Tillmatch), [history](https://github.com/eswaryeluri-13/Tillmatch/commits/main), [AGENTS.md](../AGENTS.md), [engine and import tests](../test/), [recovery tests](../checks/) |
+| Lifecycle, capabilities and effort | [Stage record](#eight-lifecycle-stages), [model evidence](#model-and-capability-evidence), [reusable prompts](PROMPTS.md) |
+| Shipped application | [Live app](https://eswaryeluri-13.github.io/Tillmatch/), [standalone 2.0](https://github.com/eswaryeluri-13/Tillmatch/releases/download/v2.0.0/Tillmatch.html), [public verification](https://github.com/eswaryeluri-13/Tillmatch/actions/runs/49071750947) |
+| Optional workflow evidence | [Merged PR](https://github.com/eswaryeluri-13/Tillmatch/pull/1), [release skill](../.agents/skills/verify-tillmatch/SKILL.md), [daily release comparison](../.github/workflows/public-demo.yml), [scheduled workshop replay](../.github/workflows/workshop.yml) |
+
+### Current screenshots
+
+[Overview](match-desk.png) · [Two receipts on one sale](split-review.png) · [Hindi mobile result](mobile-hi.png) · [Workshop gallery](workshop/README.md)
+
+The [capture script](../scripts/capture-docs.cjs) drives the released interfaces in Chrome with networking disabled. It checks displayed amounts before writing the screenshots. The separate model-selector capture is historical.
+
 ## Eight lifecycle stages
 
 | Stage | Decision and action | Inspect or replay |
@@ -21,7 +38,7 @@ A kirana shop receives a ₹245 deposit. Two orders match the amount and date. W
 
 ## Model and capability evidence
 
-During the first build, the Codex desktop selector showed **GPT-6.2 Astra · Medium**. The [selector capture](session-setting.png) records that session only. The [earlier screen](https://github.com/eswaryeluri-13/Tillmatch/blob/f828f24/docs/match-desk.png) documents the smaller sample used in v1.1. Planning, implementation and review ran sequentially in the original chat.
+During the first build, the Codex desktop selector showed **GPT-6.2 Astra · Medium**. The [selector capture](session-setting.png) records that session only. See the [2.0 overview](match-desk.png) for the current interface. Planning, implementation and review ran sequentially in the original chat.
 
 For 2.0 the owner approved an agentic build, testing and deployment. The scope excluded competition submission. The coordinating Codex session divided the work by responsibility and kept the shared integration and release checks together. The earlier selector image cannot establish per-agent settings. Per-call model routing, effort changes, token counts and cost were unavailable.
 
@@ -86,4 +103,4 @@ One upstream limitation remains outside the scoped libraries. The original check
 | Working result and engineering craft | 15 | Offline release, reversible matches, import validation, recovery and paired accounting checks |
 | Problem worth solving and originality | 10 | A separate shift-close tool accounts for today's sales and repayments of prior debts |
 
-The participant supplies their actual workshop attendance date and account details. The challenge specifies an individual entry within one month of attendance. These materials document technical work and leave eligibility and submission to the participant.
+The one-month period runs from workshop attendance. Personal account details and submission receipts are excluded from this public evidence. Technical verification cannot establish participant eligibility or whether a separate workshop entry was received.
