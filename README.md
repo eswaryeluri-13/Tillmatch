@@ -2,7 +2,7 @@
 
 **Offline UPI reconciliation for kirana shops**
 
-[Open Tillmatch](https://eswaryeluri-13.github.io/Tillmatch/#main) · [Download the runnable release](https://github.com/eswaryeluri-13/Tillmatch/releases/latest) · [Codex evidence pack](docs/EVIDENCE.md) · [Open the ShopLedger workshop](https://eswaryeluri-13.github.io/Tillmatch/workshop/#invoice)
+[Open Tillmatch](https://eswaryeluri-13.github.io/Tillmatch/#main) · [Download Tillmatch 2.0](https://github.com/eswaryeluri-13/Tillmatch/releases/download/v2.0.0/Tillmatch.html) · [Codex evidence pack](docs/EVIDENCE.md) · [Open the ShopLedger workshop](https://eswaryeluri-13.github.io/Tillmatch/workshop/#invoice)
 
 A ₹245 bank credit could belong to either of two sales. A deposit today could repay last month's khata. Tillmatch compares both kinds of ledger entry with the bank statement, shows the competing receipts and keeps uncertain amounts open until someone checks them.
 

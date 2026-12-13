@@ -2,7 +2,9 @@ const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
 
 const demo = 'https://eswaryeluri-13.github.io/Tillmatch/';
-const download = 'https://github.com/eswaryeluri-13/Tillmatch/releases/latest/download/Tillmatch.html';
+// A previously cached redirect can still point to the prior tag after a release.
+// Resolve "latest" afresh, without pinning the version that this check should discover.
+const download = 'https://github.com/eswaryeluri-13/Tillmatch/releases/latest/download/Tillmatch.html?check=' + Date.now();
 
 async function getDigest(url) {
   const response = await fetch(url, {signal: AbortSignal.timeout(30000)});

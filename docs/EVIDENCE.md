@@ -1,6 +1,6 @@
 # Tillmatch 2.0 · Codex evidence pack
 
-[Public demo](https://eswaryeluri-13.github.io/Tillmatch/) · [Runnable release](https://github.com/eswaryeluri-13/Tillmatch/releases/latest) · [Commit history](https://github.com/eswaryeluri-13/Tillmatch/commits/main/) · [Verification runs](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/verify.yml) · [Walkthrough](../README.md#try-a-60-second-close)
+[Public demo](https://eswaryeluri-13.github.io/Tillmatch/) · [Runnable release](https://github.com/eswaryeluri-13/Tillmatch/releases/tag/v2.0.0) · [Commit history](https://github.com/eswaryeluri-13/Tillmatch/commits/main/) · [Verification runs](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/verify.yml) · [Walkthrough](../README.md#try-a-60-second-close)
 
 A kirana shop receives a ₹245 deposit. Two orders match the amount and date. Without a receipt reference, picking the first one makes the books look settled against the wrong customer. Tillmatch keeps both orders visible and lets an operator resolve the ambiguity. It also accounts for UPI payments against older khata balances.
 
@@ -57,6 +57,10 @@ The [2.0 application commit](https://github.com/eswaryeluri-13/Tillmatch/commit/
 | Accessibility and layout | An initial axe check flagged a navigation label that omitted its visible count. Removing the overriding label fixed it. The dashboard and import dialog passed the selected serious and critical checks. A 320 px overflow prompted a chart resize and layout fix. |
 | [Offline web app](../scripts/check-shell.cjs) | Chrome reloaded the locally served app without network access, loaded both icons, completed the keyboard tour, opened and dismissed a review, switched chart periods, selected monthly totals and rendered a PDF. All five destinations fit 375 px and 320 px widths. |
 | Generated volume | All 10,000 result rows agreed with independent expectations in each order. One local run measured 248.0 ms forward and 162.7 ms reversed. These timings exclude UI rendering. |
+
+The [tagged release](https://github.com/eswaryeluri-13/Tillmatch/actions/runs/49071515110), [ticket checks](https://github.com/eswaryeluri-13/Tillmatch/actions/runs/49071515107) and [Pages deployment](https://github.com/eswaryeluri-13/Tillmatch/actions/runs/49071456508) succeeded. All six deployed files matched the local release. The 21 Chrome scenarios, offline restart, print and workshop checks passed against Pages. At 1360 and 375 px the sidebar link opened the invoice, a direct reload of History & khata kept the header visible and the return link reopened Tillmatch.
+
+The first generic download redirect still served 1.1.1 during publication. The [versioned HTML](https://github.com/eswaryeluri-13/Tillmatch/releases/download/v2.0.0/Tillmatch.html) and a fresh latest redirect both matched the SHA-256 above. The scheduled comparison now requests a fresh redirect on every run.
 
 ## All three workshop tickets
 
