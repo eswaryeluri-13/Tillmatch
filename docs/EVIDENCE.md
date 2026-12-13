@@ -1,48 +1,85 @@
-# Codex evidence pack · Tillmatch
+# Tillmatch 2.0 · Codex evidence pack
 
-**[Public demo](https://eswaryeluri-13.github.io/Tillmatch/)** · **[Scheduled availability check](../.github/workflows/public-demo.yml)** · **[Reusable Codex release skill](../.agents/skills/verify-tillmatch/SKILL.md)**. The public check compares the served HTML with the latest release asset by SHA-256.
-**Entry:** an offline UPI match desk for a kirana shop. A single receipt can correspond to today's sale or an old khata repayment. Equal amounts on the same day can belong to different sales. Tillmatch makes the operator resolve that ambiguity before either sale is counted as reconciled.
+[Public demo](https://eswaryeluri-13.github.io/Tillmatch/) · [Runnable release](https://github.com/eswaryeluri-13/Tillmatch/releases/latest) · [Commit history](https://github.com/eswaryeluri-13/Tillmatch/commits/main/) · [Verification runs](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/verify.yml) · [Walkthrough](../README.md#try-a-60-second-close)
 
-**[Runnable release](https://github.com/eswaryeluri-13/Tillmatch/releases/latest)** · **[Commit history](https://github.com/eswaryeluri-13/Tillmatch/commits/main/)** · **[Verification runs](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/verify.yml)**
+A kirana shop receives a ₹245 deposit. Two orders match the amount and date. Without a receipt reference, picking the first one makes the books look settled against the wrong customer. Tillmatch keeps both orders visible and lets an operator resolve the ambiguity. It also accounts for UPI payments against older khata balances.
+
+**Try one falsifiable claim.** In the bundled shift, apply `UPI-8104` to `O-304`. Export JSON. The row should show `applied = 17900` and `remaining = 100` in paise. Fully reconciled value must stay unchanged. The CSV should show ₹179 applied and ₹1 remaining.
 
 ## Eight lifecycle stages
+
 | Stage | Decision and action | Inspect or replay |
 |---|---|---|
-| Understand | Read the workshop starter. Traced paymentMode on orders and mode on settlements. A read-only compatibility check extracted two UPI orders and two UPI settlements from the starter. Identified a separate need beyond its invoice audit. | [Project boundary](../README.md#project-boundary), [schema adapter](../src/match.js) |
-| Plan | Chose one-to-one INR credits, integer paise, explicit references and human confirmation. Wrote acceptance criteria before implementing the engine. | [First commit](https://github.com/eswaryeluri-13/Tillmatch/commit/362e8fd), [decision record](PLAN.md) |
-| Build | Implemented parsers, matching, a review queue, reversals and close export. Browser and tests call the same engine. | [Engine commit](https://github.com/eswaryeluri-13/Tillmatch/commit/63c0a21), [offline UI commit](https://github.com/eswaryeluri-13/Tillmatch/commit/dd71ade) |
-| Test | The initial fixture tests failed to load before implementation. Afterward all four passed. Expanded to twelve unit tests and a real offline browser flow covering import, confirmation, undo, export and narrow-screen navigation. | [First test commit](https://github.com/eswaryeluri-13/Tillmatch/commit/f851fcf), [edge cases](../test/edges.test.cjs), [browser check](../scripts/browser-check.cjs) |
-| Review | Examined explicit-reference conflicts, orphan credits, duplicate receipt use and rejected imports. Added a reason on unpaired bank entries and showed competing ledger IDs beside ambiguous credits. Re-ran the browser against the rebuilt release. | [Review changes](https://github.com/eswaryeluri-13/Tillmatch/commit/da24635), [review prompt](PROMPTS.md#review) |
-| Document | Wrote the judge walkthrough, input contract and limitations. Verified the figures against the demo and captured the rendered screen. | [Walkthrough](../README.md#try-a-60-second-close), [screen capture](match-desk.png), [AGENTS.md](../AGENTS.md) |
-| Ship | Created the public repository, committed source and fixtures in sequence, and packaged the app as one self-contained HTML file. | [Runnable HTML source](../release/Tillmatch.html), [versioned releases](https://github.com/eswaryeluri-13/Tillmatch/releases) |
-| Automate | Pushes and pull requests execute units, reproducibility checks and the offline browser scenario. A successful tag run publishes the HTML. | [Workflow](../.github/workflows/verify.yml), [first passing public run](https://github.com/eswaryeluri-13/Tillmatch/actions/runs/47625118860) |
+| Understand | Traced the starter's order and settlement paths. A read-only compatibility check found two UPI orders and two UPI repayments. Counting sales alone misses real receipts. | [Project boundary](../README.md#project-boundary), [schema adapter](../src/match.js) |
+| Plan | Established integer paise, reference priority and receipt exclusivity. The second plan added split deposits, short payments, interrupted work and recovery. | [First commit](https://github.com/eswaryeluri-13/Tillmatch/commit/362e8fd), [original plan](PLAN.md), [2.0 criteria](V2-PLAN.md), [plan commit](https://github.com/eswaryeluri-13/Tillmatch/commit/5a830b2) |
+| Build | Started with one credit per entry. The new engine supports several credits per sale and a separate balance for partial allocations. Import and saved shifts feed the same engine. | [Initial engine](https://github.com/eswaryeluri-13/Tillmatch/commit/63c0a21), [first offline UI](https://github.com/eswaryeluri-13/Tillmatch/commit/dd71ade), [import](../src/imports.ts), [workspace](../src/workspace.ts) |
+| Test | Initial tests failed to load before the engine existed. Later checks assert balances, receipt ownership, import rejection, recovery and browser interactions against concrete expectations. | [Initial tests](https://github.com/eswaryeluri-13/Tillmatch/commit/f851fcf), [engine](../test/engine.test.cjs), [imports](../test/imports.test.ts), [workspace](../checks/workspace.test.ts), [browser](../scripts/browser-check.cjs) |
+| Review | Examined duplicate receipt use and ambiguous references. A separate recovery review traced undo history and CSV sign handling. | [Earlier review](https://github.com/eswaryeluri-13/Tillmatch/commit/da24635), [review cases](#decisions-under-review), [review prompt](PROMPTS.md#review) |
+| Document | Separated the bundled demo from the smaller file example, explained the money units and documented what survives a reload. | [Walkthrough](../README.md#try-a-60-second-close), [import contract](../README.md#import-files), [AGENTS.md](../AGENTS.md) |
+| Ship | Packaged the browser app as one HTML file. GitHub Pages and downloadable releases give reviewers two ways to run it. | [Build script](../scripts/build.cjs), [artifact](../release/Tillmatch.html), [version history](https://github.com/eswaryeluri-13/Tillmatch/releases) |
+| Automate | Configured checks for pushes and pull requests, tagged releases and a scheduled comparison of the public page and latest release by SHA-256. | [Verification](../.github/workflows/verify.yml), [first passing run](https://github.com/eswaryeluri-13/Tillmatch/actions/runs/47625118860), [merged PR #1](https://github.com/eswaryeluri-13/Tillmatch/pull/1), [daily check](../.github/workflows/public-demo.yml), [release skill](../.agents/skills/verify-tillmatch/SKILL.md) |
 
 ## Model and capability evidence
-The Codex desktop selector displayed **GPT-6.2 Astra · Medium** during this session. The capture records the visible setting. Per-call routing, token use and cost were unavailable. This was a single chat, with planning, implementation and review performed in sequence.
 
-![Codex session model and effort selector](session-setting.png)
+During the first build, the Codex desktop selector showed **GPT-6.2 Astra · Medium**. The [selector capture](session-setting.png) records that session only. The [earlier screen](https://github.com/eswaryeluri-13/Tillmatch/blob/f828f24/docs/match-desk.png) documents the smaller sample used in v1.1. Planning, implementation and review ran sequentially in the original chat.
 
-Codex read both workshop decks, inspected files, used shell commands to test hypotheses, applied targeted edits, exercised the release in Chrome, and used the signed-in browser to create the repository. Reasoning concentrated on ambiguous receipts, source-of-truth selection and conservation of money. Node and browser assertions checked arithmetic and state transitions. The app itself uses deterministic matching and works offline.
+For 2.0 the owner approved an agentic build, testing and deployment. The scope excluded competition submission. The coordinating Codex session divided the work by responsibility and kept the shared integration and release checks together. The earlier selector image cannot establish per-agent settings. Per-call model routing, effort changes, token counts and cost were unavailable.
 
-| Task | Why the capability fit | Observable result |
+| Delegated responsibility | Judgment needed | Check handed back |
 |---|---|---|
-| Infer the receipt population | Read-only source tracing exposed two distinct payment flows. | Synthetic S-81 participates alongside order receipts. |
-| Resolve accounting ambiguity | Worked examples made the rules inspectable. | O-302 and O-303 both remain open against one ₹245 credit. |
-| Validate interaction | A browser can check actual controls, downloads and rejected files. | Confirmation raises reconciled value by ₹320, undo restores the original value. |
-| Repeat prior checks | Shell and CI replay identical inputs. | Conservation checks cover 30 fixture sizes and reversed input order. |
+| Matching | Define what counts as applied, reconciled and outstanding after splits and adjustments. | Shared `reconcileShift` and `canApply` rules, counterexamples and a [benchmark](../scripts/benchmark.cjs). |
+| Import and interaction | Distinguish unrecognized bank headers from invalid or unsafe mappings. | [Bilingual file dialog](../src/ImportDialog.tsx), parser fixtures and browser scenarios that preserve the old shift on rejection. |
+| Workshop replay | Recover evidence missing from the three previously implemented fixes. | [Original behavior, failing expectations and fixed results](workshop/CHECKPOINTS.md) on disposable copies. |
+| Recovery review | Inspect whether a plausible final balance could conceal inconsistent history or export data. | [Workspace tests](../checks/workspace.test.ts) and the recovery cases below. |
+| Documentation | Check sample IDs and totals against browser assertions and distinguish the original project from the exercises. | [Judge walkthrough](../README.md), [reusable prompts](PROMPTS.md) and this pack. |
 
-[Reusable stage prompts and future effort choices](PROMPTS.md)
+The substantive reasoning went into ambiguous evidence, allowed allocations and whether a decision survives recovery. Arithmetic, browser transitions and artifact comparisons have repeatable checks. The shipped app makes deterministic decisions locally without calling a model.
+
+## Decisions under review
+
+- **Receipt ownership.** A human can apply two deposits to one order. Neither deposit may appear against another order. Undo must restore the original choice set.
+- **Money conservation.** Allocated money plus outstanding ledger balances must equal expected receipts. Allocated money plus net unpaired movements must equal bank receipts after adjustments. Partial payments affect the allocated total immediately.
+- **Recovery.** Review identified cases where a later undo could hide an invalid earlier decision, an omitted credit type could change a shift fingerprint, or a stale delete could affect a newer save. Replay the history and verify identity before trusting the final snapshot.
+- **Exports.** A negative adjustment must keep its numeric sign in CSV. Identifier fields need separate treatment from financial values.
+
+The [benchmark](../scripts/benchmark.cjs) generates 10,000 ledger rows, 10,000 bank movements and 3,000 manual approvals. It derives expected results separately and compares every row in both input orders. Its timing covers parsing and reconciliation. Human time savings and production adoption remain unmeasured.
+
+The [browser suite](../scripts/browser-check.cjs) checks the built app in a fresh profile, including exports, saved shifts, invalid input, language switching, narrow viewports and selected axe rules. Its automated checks cannot establish full accessibility or usability for real shopkeepers. See [reproduction commands](../README.md#develop-and-verify) and the linked CI runs for execution status.
+
+## Verification on 13 December 2026
+
+The [2.0 application commit](https://github.com/eswaryeluri-13/Tillmatch/commit/7f47098) produced this [sample dashboard](match-desk.png). The Windows build of `Tillmatch.html` had SHA-256 `95a7ae3e55e93675bb5031def5e679cc17b84176838b9b4c533cca7f7c0a7d73`.
+
+| Local check | Observed result |
+|---|---|
+| TypeScript and automated tests | Type check passed. 106 Node tests and 19 Vitest cases passed. |
+| Standalone HTML with networking disabled | 21 scenarios passed in each of Chrome, Playwright Firefox and Playwright WebKit. These are desktop browser engines with simulated narrow viewports. |
+| Accessibility and layout | An initial axe check flagged a navigation label that omitted its visible count. Removing the overriding label fixed it. The dashboard and import dialog passed the selected serious and critical checks. A 320 px overflow prompted a chart resize and layout fix. |
+| [Offline web app](../scripts/check-shell.cjs) | Chrome reloaded the locally served app without network access, loaded both icons, completed the keyboard tour, opened and dismissed a review, switched chart periods, selected monthly totals and rendered a PDF. All five destinations fit 375 px and 320 px widths. |
+| Generated volume | All 10,000 result rows agreed with independent expectations in each order. One local run measured 248.0 ms forward and 162.7 ms reversed. These timings exclude UI rendering. |
+
+## All three workshop tickets
+
+The workshop is a separate exercise. Codex replayed its checkpoints after the fixes existed. In a fresh copy, **10 characterization tests passed**. Correctness expectations then produced **eight failures and one passing control** on the original libraries. **All nine passed** after the scoped fixes. The starter database digest stayed unchanged and the starter had no lockfile.
+
+| Ticket | Observable result in the Express replay |
+|---|---|
+| [Invoice & GST](https://eswaryeluri-13.github.io/Tillmatch/workshop/#invoice) | Seven mismatches across eight invoices fell to zero. The suite includes mixed GST rates and a capped coupon. |
+| [History & khata](https://eswaryeluri-13.github.io/Tillmatch/workshop/#khata) | January returns #1004, #1003 and #1002 in order. Both numeric and text ₹500 settlements leave ₹732.01 due. |
+| [Stock & cancellation](https://eswaryeluri-13.github.io/Tillmatch/workshop/#stock) | Both last-unit purchases succeed and a second cancellation cannot restore stock twice. |
+
+[Source patch and screenshots](workshop/README.md) · [Architecture](workshop/architecture.svg) · [Replay commands and SHA-256 values](workshop/CHECKPOINTS.md) · [Workshop CI](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/workshop.yml)
+
+One upstream limitation remains outside the scoped libraries. The original checkout route converts a nonpositive parsed quantity to one before inventory validation. The direct library check rejects zero. The [checkpoint notes](workshop/CHECKPOINTS.md#risks-and-open-questions) distinguish those two paths.
 
 ## Judging guide
-| Published criterion | Weight | Evidence |
+
+| Published criterion | Weight | Where to inspect |
 |---|---:|---|
-| Lifecycle coverage and depth | 30 | Eight-stage table, commit sequence, runnable checks and release. |
-| Codex capability use and fit | 25 | Source inspection, patching, shell, browser verification and release automation. |
-| Model and reasoning-effort discipline | 20 | Visible model setting, bounded reasoning tasks and deterministic verification. |
-| Working result and engineering craft | 15 | One-file offline release, transactional import, reversible one-to-one matching and CI. |
-| Problem worth solving and originality | 10 | Reconciles both sales and repayments against external bank credits. This is a new companion to the workshop POS. |
+| Lifecycle coverage and depth | 30 | Eight-stage history, replayable checks and release workflow |
+| Codex capability use and fit | 25 | Source traces, delegated responsibilities, browser evidence and reusable verification skill |
+| Model and reasoning-effort discipline | 20 | Session evidence, bounded decision tasks and repeatable checks |
+| Working result and engineering craft | 15 | Offline release, reversible matches, import validation, recovery and paired accounting checks |
+| Problem worth solving and originality | 10 | A separate shift-close tool accounts for today's sales and repayments of prior debts |
 
-The supplied challenge screenshots specify a solo entry and a one-month window from workshop attendance. The participant supplies attendance and account information in the form. The shop workflow is a problem hypothesis supported by the starter schema. Production adoption and time savings have yet to be measured. The [workshop ticket](workshop/README.md) is an additional exercise with a separate result.
-
-## Usability pass in v1.1
-A first-time reviewer previously had to subtract the displayed amounts to find the ₹1 discrepancy and know an order ID to locate an easy confirmation. The demo now opens that discrepancy, labels its direction, and offers a shortcut to the next suggested pair. The shift summary shows both unresolved populations and a progress meter. The queue can be searched by receipt, ledger ID or amount. An offline Chrome check verifies the ₹1 difference, two candidates for UPI-8102, empty search feedback, keyboard focus on the receipt selector, and the change from three to four paired entries. These are regression checks with synthetic data. A field usability study remains open.
+The participant supplies their actual workshop attendance date and account details. The challenge specifies an individual entry within one month of attendance. These materials document technical work and leave eligibility and submission to the participant.
