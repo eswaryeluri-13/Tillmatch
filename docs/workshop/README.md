@@ -1,5 +1,9 @@
 # ShopLedger workshop · Three-ticket evidence
 
+**[Run the corrected fork](https://github.com/eswaryeluri-13/ShopLedger/tree/fix/shop)** · [View PR #1](https://github.com/eswaryeluri-13/ShopLedger/pull/1) · [Read the Codex explanation](https://github.com/eswaryeluri-13/ShopLedger/blob/fix/shop/docs/Codex-CP1-ticket-trace.md) · [Inspect CP1 through CP5](https://github.com/eswaryeluri-13/ShopLedger/blob/fix/shop/docs/REVIEW.md)
+
+The 14 December rerun verified all 12 named tests in the fork, the isolated HTTP checks and the [additional boundary cases](https://github.com/eswaryeluri-13/ShopLedger/blob/fix/shop/scripts/check-boundaries.cjs). All ten library files agreed with the combined patch after line-ending normalization. Both the rebuilt and hosted ticket demos passed the browser checks. The public page matched the rebuilt HTML byte for byte.
+
 **[Replay all three checkpoints](CHECKPOINTS.md)** · [Architecture](architecture.svg) · [Combined patch](all-three-tickets.patch) · [CI runs](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/workshop.yml)
 
 The [workshop deck](https://codex-workshop-jayan.radiantbuffalo1.chatgpt.site/) asks participants to solve and submit all three tickets for its separate prize opportunity. This page documents the technical work. [Tillmatch 2.0](../../README.md) is the original one-month build.

@@ -120,3 +120,5 @@ On desktop, choose **ShopLedger workshop** near the bottom of the sidebar. On a 
 | [Stock & cancellation](https://eswaryeluri-13.github.io/Tillmatch/workshop/#stock) | Sell the last available unit and cancel without consuming reserved stock. |
 
 The [workshop evidence](docs/workshop/README.md) includes the combined source patch and screenshots. The [checkpoint replay](docs/workshop/CHECKPOINTS.md) and [workshop CI runs](https://github.com/eswaryeluri-13/Tillmatch/actions/workflows/workshop.yml) show how to verify the original and fixed ShopLedger code independently of the demo.
+
+The [ShopLedger fork](https://github.com/eswaryeluri-13/ShopLedger) keeps the original application on `main`. Open [the fixed branch](https://github.com/eswaryeluri-13/ShopLedger/tree/fix/shop) to run it, or inspect [the open pull request](https://github.com/eswaryeluri-13/ShopLedger/pull/1) and [checkpoint screenshots](https://github.com/eswaryeluri-13/ShopLedger/blob/fix/shop/docs/REVIEW.md).

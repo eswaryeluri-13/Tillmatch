@@ -79,7 +79,15 @@ The [tagged release](https://github.com/eswaryeluri-13/Tillmatch/actions/runs/49
 
 The first generic download redirect still served 1.1.1 during publication. The [versioned HTML](https://github.com/eswaryeluri-13/Tillmatch/releases/download/v2.0.0/Tillmatch.html) and a fresh latest redirect both matched the SHA-256 above. The scheduled comparison now requests a fresh redirect on every run.
 
+## Verification on 14 December 2026
+
+A clean clone of [bb2cbf9](https://github.com/eswaryeluri-13/Tillmatch/commit/bb2cbf9ab1f3c0d272d6a55de7d67527d2808503) passed type checking, 106 Node tests and 19 Vitest cases. The rebuilt HTML, Pages app and latest downloadable release had the same SHA-256 digest, `95a7ae3e55e93675bb5031def5e679cc17b84176838b9b4c533cca7f7c0a7d73`.
+
+The [browser suite](../scripts/browser-check.cjs) passed all 21 scenarios against the public demo in Chrome, Firefox and WebKit. The [shell checks](../scripts/check-shell.cjs) also passed locally and online in Chrome, including restart without a network, keyboard controls, printing and navigation at 320 and 375 pixels. Tests used synthetic data and emulated widths. They establish software behaviour, not adoption or time saved in a real shop.
+
 ## All three workshop tickets
+
+[Public fork](https://github.com/eswaryeluri-13/ShopLedger) · [Three corrected tickets](https://github.com/eswaryeluri-13/ShopLedger/tree/fix/shop) · [Read-only Codex explanation](https://github.com/eswaryeluri-13/ShopLedger/blob/fix/shop/docs/Codex-CP1-ticket-trace.md) · [Checkpoint gallery and review](https://github.com/eswaryeluri-13/ShopLedger/blob/fix/shop/docs/REVIEW.md) · [Open PR inside the fork](https://github.com/eswaryeluri-13/ShopLedger/pull/1)
 
 The workshop is a separate exercise. Codex replayed its checkpoints after the fixes existed. In a fresh copy, **10 characterization tests passed**. Correctness expectations then produced **eight failures and one passing control** on the original libraries. **All nine passed** after the scoped fixes. The starter database digest stayed unchanged and the starter had no lockfile.
 

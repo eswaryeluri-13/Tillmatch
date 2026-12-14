@@ -1,5 +1,9 @@
 # ShopLedger checkpoint replay
 
+**14 December 2026** · [Public fork and test history](https://github.com/eswaryeluri-13/ShopLedger/tree/fix/shop) · [Screenshot of the read-only response](https://github.com/eswaryeluri-13/ShopLedger/blob/fix/shop/docs/evidence/CP1-read-only.png) · [Review and reproductions](https://github.com/eswaryeluri-13/ShopLedger/blob/fix/shop/docs/REVIEW.md)
+
+This replay covers the nine original acceptance cases. The fork adds three more named tests and a separate script for invoice boundaries, stock combinations, leap-year filters and repeated one-paise payments. Its updated CP1 image shows the verbatim follow-up Codex explanation on GitHub. The required folder name and read-only label are visible.
+
 On 12 December 2026, Codex replayed the [workshop checkpoints](https://codex-workshop-jayan.radiantbuffalo1.chatgpt.site/) on fresh copies of the workshop ZIP. The fixes already existed at replay time. This page records what a reviewer can reproduce from the [original source](https://github.com/JayanGupta/ShopLedger/tree/68c85a9e1cb97c470b4bfd9d1a3f99488cec8639), including the behaviour that the first pass left undocumented.
 
 | Stage | Invoice | History and khata | Stock | Total |
